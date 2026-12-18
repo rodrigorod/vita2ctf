@@ -1,10 +1,10 @@
 # Build outputs
-dist/
-bin/
+/dist/
+/bin/
 *.exe
 
 # Local external PSP/audio tools (not committed)
-tools/
+/tools/
 
 # Generated themes and test outputs
 *.ctf
