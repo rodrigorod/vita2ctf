@@ -7,6 +7,8 @@ import (
 	"log/slog"
 	"os"
 	"os/signal"
+	"path/filepath"
+	"sort"
 	"strings"
 	"syscall"
 	"time"
@@ -97,10 +99,8 @@ func newConvertCmd(printer *ui.Printer, verbose *bool) *cobra.Command {
 			ctx, stop := signal.NotifyContext(context.Background(), os.Interrupt, syscall.SIGTERM)
 			defer stop()
 
-			p := builder.New(builder.Options{
-				InputDir:           inputDir,
+			baseOpts := builder.Options{
 				BaseFWDir:          baseFWDir,
-				OutputPath:         outputPath,
 				MappingPath:        mappingPath,
 				FirmwareVersion:    fwVersion,
 				AssetsOnly:         assetsOnly,
@@ -110,12 +110,20 @@ func newConvertCmd(printer *ui.Printer, verbose *bool) *cobra.Command {
 				BootClipDuration:   bootDuration,
 				ToolsDir:           toolsDir,
 				Logger:             logger,
-				OnStep: func(step, detail string, elapsed time.Duration) {
-					printer.StepDone(step, detail, elapsed)
-				},
-			})
+			}
 
-			report, err := p.Run(ctx)
+			// Automatic batch mode when -i is a folder containing multiple theme dirs / .zip files.
+			if batchInputs := discoverBatchInputs(inputDir); len(batchInputs) > 0 {
+				return runBatchConvert(ctx, printer, batchInputs, outputPath, baseOpts, startedAt)
+			}
+
+			baseOpts.InputDir = inputDir
+			baseOpts.OutputPath = outputPath
+			baseOpts.OnStep = func(step, detail string, elapsed time.Duration) {
+				printer.StepDone(step, detail, elapsed)
+			}
+
+			report, err := builder.New(baseOpts).Run(ctx)
 			if err != nil {
 				return err
 			}
@@ -128,7 +136,7 @@ func newConvertCmd(printer *ui.Printer, verbose *bool) *cobra.Command {
 		},
 	}
 
-	cmd.Flags().StringVarP(&inputDir, "input", "i", "", "PS Vita theme folder containing theme.xml (required)")
+	cmd.Flags().StringVarP(&inputDir, "input", "i", "", "PS Vita theme folder, .zip archive, or folder of themes for batch mode (required)")
 	cmd.Flags().StringVarP(&baseFWDir, "base-fw", "b", "", "Folder with decrypted PSP 6.60/6.61 firmware .rco/.prx files")
 	cmd.Flags().StringVarP(&outputPath, "output", "o", "", "Output .ctf file path (or output directory when --assets-only is set)")
 	cmd.Flags().BoolVar(&assetsOnly, "assets-only", false, "Stop after media conversion and mapping without invoking PSP RCO/CTF tools")
@@ -261,4 +269,78 @@ func printSummaryCard(printer *ui.Printer, r *builder.BuildReport, total time.Du
 	rows = append(rows, ui.KV{Key: "Elapsed", Value: printer.Dim(fmt.Sprintf("%.2fs", total.Seconds()))})
 
 	printer.Card(title, rows)
+}
+
+// discoverBatchInputs returns child theme folders (containing theme.xml) and .zip files
+// when inputPath is a directory that does not itself contain theme.xml.
+func discoverBatchInputs(inputPath string) []string {
+	info, err := os.Stat(inputPath)
+	if err != nil || !info.IsDir() {
+		return nil
+	}
+	if _, err := os.Stat(filepath.Join(inputPath, "theme.xml")); err == nil {
+		return nil
+	}
+	entries, err := os.ReadDir(inputPath)
+	if err != nil {
+		return nil
+	}
+	var inputs []string
+	for _, e := range entries {
+		full := filepath.Join(inputPath, e.Name())
+		if e.IsDir() {
+			if _, err := os.Stat(filepath.Join(full, "theme.xml")); err == nil {
+				inputs = append(inputs, full)
+			}
+		} else if strings.EqualFold(filepath.Ext(e.Name()), ".zip") {
+			inputs = append(inputs, full)
+		}
+	}
+	sort.Strings(inputs)
+	return inputs
+}
+
+func runBatchConvert(ctx context.Context, printer *ui.Printer, inputs []string, outDir string, baseOpts builder.Options, startedAt time.Time) error {
+	if strings.TrimSpace(outDir) == "" {
+		outDir = "out_batch"
+	}
+	if err := os.MkdirAll(outDir, 0o755); err != nil {
+		return fmt.Errorf("create batch output directory %q: %w", outDir, err)
+	}
+
+	printer.Section(fmt.Sprintf("Batch mode · %d themes → %s", len(inputs), outDir))
+
+	succeeded, failed := 0, 0
+	for i, in := range inputs {
+		stem := strings.TrimSuffix(filepath.Base(in), filepath.Ext(in))
+		opts := baseOpts
+		opts.InputDir = in
+		if opts.AssetsOnly {
+			opts.OutputPath = filepath.Join(outDir, stem+"_assets")
+		} else {
+			opts.OutputPath = filepath.Join(outDir, stem+".ctf")
+		}
+
+		t := time.Now()
+		report, err := builder.New(opts).Run(ctx)
+		if err != nil {
+			failed++
+			printer.StepWarn(fmt.Sprintf("[%d/%d] %s failed: %v", i+1, len(inputs), filepath.Base(in), err))
+			continue
+		}
+		succeeded++
+		printer.StepDone(fmt.Sprintf("[%d/%d] %s", i+1, len(inputs), filepath.Base(in)), filepath.Base(report.OutputPath), time.Since(t))
+	}
+
+	printer.Card("Batch Complete", []ui.KV{
+		{Key: "Output Dir", Value: printer.Green(outDir)},
+		{Key: "Succeeded", Value: fmt.Sprintf("%d / %d", succeeded, len(inputs))},
+		{Key: "Failed", Value: fmt.Sprintf("%d", failed)},
+		{Key: "Elapsed", Value: printer.Dim(fmt.Sprintf("%.2fs", time.Since(startedAt).Seconds()))},
+	})
+
+	if failed > 0 && succeeded == 0 {
+		return fmt.Errorf("all %d batch theme conversions failed", failed)
+	}
+	return nil
 }

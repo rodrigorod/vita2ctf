@@ -59,3 +59,33 @@ func TestCLIConvertAssetsOnly(t *testing.T) {
 		}
 	}
 }
+
+func TestCLIConvertBatchMode(t *testing.T) {
+	root := t.TempDir()
+	batchDir := filepath.Join(root, "themes")
+	outDir := filepath.Join(root, "batch_out")
+
+	for _, name := range []string{"theme_a", "theme_b"} {
+		td := filepath.Join(batchDir, name)
+		img := image.NewNRGBA(image.Rect(0, 0, 64, 64))
+		if err := media.WritePNG(filepath.Join(td, "icon.png"), img); err != nil {
+			t.Fatal(err)
+		}
+		xml := `<?xml version="1.0" encoding="utf-8"?><theme format-ver="01.00"><HomeProperty><m_settings><m_iconFilePath>icon.png</m_iconFilePath></m_settings></HomeProperty><InfomationProperty><m_title><m_default>` + name + `</m_default></m_title></InfomationProperty></theme>`
+		if err := os.WriteFile(filepath.Join(td, "theme.xml"), []byte(xml), 0o644); err != nil {
+			t.Fatal(err)
+		}
+	}
+
+	cmd := newRootCmd(nil)
+	cmd.SetArgs([]string{"convert", "-i", batchDir, "-o", outDir, "--assets-only"})
+	if err := cmd.Execute(); err != nil {
+		t.Fatalf("CLI batch convert failed: %v", err)
+	}
+
+	for _, name := range []string{"theme_a_assets", "theme_b_assets"} {
+		if _, err := os.Stat(filepath.Join(outDir, name, "manifest.json")); err != nil {
+			t.Errorf("expected batch output %s/manifest.json: %v", name, err)
+		}
+	}
+}

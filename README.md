@@ -81,7 +81,7 @@ psp_fw_661/vsh/resource/
 
 | Flag | Description | Default |
 | :--- | :--- | :--- |
-| `-i, --input` | PS Vita theme folder (`theme.xml`) **(required)** | — |
+| `-i, --input` | Vita theme folder, `.zip` archive, or folder of themes for batch mode **(required)** | — |
 | `-b, --base-fw` | Decrypted PSP 6.60 / 6.61 firmware folder | — |
 | `-o, --output` | Output `.ctf` file (or folder with `--assets-only`) | Auto |
 | `--assets-only` | Convert media and mapping only | `false` |
