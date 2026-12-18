@@ -1,5 +1,5 @@
 {
-  "version": "1.1",
+  "version": "1.2",
   "default_fallbacks": ["settings", "browser", "camera"],
   "icons": [
     {
@@ -7,30 +7,11 @@
       "vita_xml_tags": ["m_settings"],
       "fallback_vita_ids": ["parental"],
       "targets": [
-        {
-          "rco": "topmenu_icon.rco",
-          "resource_name": "AJ",
-          "width": 42,
-          "height": 42,
-          "category": "category",
-          "description": "XMB Settings category icon (6.60/6.61)"
-        },
-        {
-          "rco": "topmenu_icon.rco",
-          "resource_name": "AR",
-          "width": 4,
-          "height": 4,
-          "category": "shadow",
-          "description": "XMB Settings category shadow (cleared transparent)"
-        },
-        {
-          "rco": "topmenu_icon.rco",
-          "resource_name": "AZ",
-          "width": 4,
-          "height": 4,
-          "category": "focus",
-          "description": "XMB Settings category focus (cleared transparent)"
-        }
+        { "rco": "topmenu_icon.rco", "resource_name": "AJ", "width": 42, "height": 42, "category": "category", "description": "XMB Settings category" },
+        { "rco": "topmenu_icon.rco", "resource_name": "AR", "width": 4, "height": 4, "category": "shadow", "description": "XMB Settings shadow" },
+        { "rco": "topmenu_icon.rco", "resource_name": "AZ", "width": 4, "height": 4, "category": "focus", "description": "XMB Settings focus" },
+        { "rco": "topmenu_icon.rco", "resource_name": "BX", "width": 32, "height": 32, "category": "subitem", "description": "System Settings sub-icon" },
+        { "rco": "topmenu_icon.rco", "resource_name": "CZ", "width": 4, "height": 4, "category": "focus", "description": "System Settings focus" }
       ]
     },
     {
@@ -38,30 +19,13 @@
       "vita_xml_tags": ["m_welcomePark"],
       "fallback_vita_ids": ["near", "party", "trophy"],
       "targets": [
-        {
-          "rco": "topmenu_icon.rco",
-          "resource_name": "AK",
-          "width": 42,
-          "height": 42,
-          "category": "category",
-          "description": "XMB Extras category icon (6.60/6.61)"
-        },
-        {
-          "rco": "topmenu_icon.rco",
-          "resource_name": "AS",
-          "width": 4,
-          "height": 4,
-          "category": "shadow",
-          "description": "XMB Extras category shadow (cleared transparent)"
-        },
-        {
-          "rco": "topmenu_icon.rco",
-          "resource_name": "BA",
-          "width": 4,
-          "height": 4,
-          "category": "focus",
-          "description": "XMB Extras category focus (cleared transparent)"
-        }
+        { "rco": "topmenu_icon.rco", "resource_name": "AK", "width": 42, "height": 42, "category": "category", "description": "XMB Extras category" },
+        { "rco": "topmenu_icon.rco", "resource_name": "AS", "width": 4, "height": 4, "category": "shadow", "description": "XMB Extras shadow" },
+        { "rco": "topmenu_icon.rco", "resource_name": "BA", "width": 4, "height": 4, "category": "focus", "description": "XMB Extras focus" },
+        { "rco": "topmenu_icon.rco", "resource_name": "BY", "width": 32, "height": 32, "category": "subitem", "description": "Theme Settings sub-icon" },
+        { "rco": "topmenu_icon.rco", "resource_name": "DA", "width": 4, "height": 4, "category": "focus", "description": "Theme Settings focus" },
+        { "rco": "topmenu_icon.rco", "resource_name": "EX", "width": 32, "height": 32, "category": "subitem", "description": "Online Manuals sub-icon" },
+        { "rco": "topmenu_icon.rco", "resource_name": "FP", "width": 4, "height": 4, "category": "focus", "description": "Online Manuals focus" }
       ]
     },
     {
@@ -69,30 +33,11 @@
       "vita_xml_tags": ["m_camera", "m_photo"],
       "fallback_vita_ids": ["video", "settings"],
       "targets": [
-        {
-          "rco": "topmenu_icon.rco",
-          "resource_name": "AL",
-          "width": 42,
-          "height": 42,
-          "category": "category",
-          "description": "XMB Photo category icon (6.60/6.61)"
-        },
-        {
-          "rco": "topmenu_icon.rco",
-          "resource_name": "AT",
-          "width": 4,
-          "height": 4,
-          "category": "shadow",
-          "description": "XMB Photo category shadow (cleared transparent)"
-        },
-        {
-          "rco": "topmenu_icon.rco",
-          "resource_name": "BB",
-          "width": 4,
-          "height": 4,
-          "category": "focus",
-          "description": "XMB Photo category focus (cleared transparent)"
-        }
+        { "rco": "topmenu_icon.rco", "resource_name": "AL", "width": 42, "height": 42, "category": "category", "description": "XMB Photo category" },
+        { "rco": "topmenu_icon.rco", "resource_name": "AT", "width": 4, "height": 4, "category": "shadow", "description": "XMB Photo shadow" },
+        { "rco": "topmenu_icon.rco", "resource_name": "BB", "width": 4, "height": 4, "category": "focus", "description": "XMB Photo focus" },
+        { "rco": "topmenu_icon.rco", "resource_name": "BW", "width": 32, "height": 32, "category": "subitem", "description": "Photo/Camera Settings sub-icon" },
+        { "rco": "topmenu_icon.rco", "resource_name": "CY", "width": 4, "height": 4, "category": "focus", "description": "Photo/Camera Settings focus" }
       ]
     },
     {
@@ -100,38 +45,14 @@
       "vita_xml_tags": ["m_music"],
       "fallback_vita_ids": ["video"],
       "targets": [
-        {
-          "rco": "topmenu_icon.rco",
-          "resource_name": "AM",
-          "width": 42,
-          "height": 42,
-          "category": "category",
-          "description": "XMB Music category icon (6.60/6.61)"
-        },
-        {
-          "rco": "topmenu_icon.rco",
-          "resource_name": "AU",
-          "width": 4,
-          "height": 4,
-          "category": "shadow",
-          "description": "XMB Music category shadow (cleared transparent)"
-        },
-        {
-          "rco": "topmenu_icon.rco",
-          "resource_name": "BC",
-          "width": 4,
-          "height": 4,
-          "category": "focus",
-          "description": "XMB Music category focus (cleared transparent)"
-        },
-        {
-          "rco": "system_plugin.rco",
-          "resource_name": "tex_default_music_icon",
-          "width": 32,
-          "height": 32,
-          "category": "system",
-          "description": "Default music file icon"
-        }
+        { "rco": "topmenu_icon.rco", "resource_name": "AM", "width": 42, "height": 42, "category": "category", "description": "XMB Music category" },
+        { "rco": "topmenu_icon.rco", "resource_name": "AU", "width": 4, "height": 4, "category": "shadow", "description": "XMB Music shadow" },
+        { "rco": "topmenu_icon.rco", "resource_name": "BC", "width": 4, "height": 4, "category": "focus", "description": "XMB Music focus" },
+        { "rco": "topmenu_icon.rco", "resource_name": "CB", "width": 32, "height": 32, "category": "subitem", "description": "Sound Settings sub-icon" },
+        { "rco": "topmenu_icon.rco", "resource_name": "DD", "width": 4, "height": 4, "category": "focus", "description": "Sound Settings focus" },
+        { "rco": "topmenu_icon.rco", "resource_name": "DM", "width": 32, "height": 32, "category": "subitem", "description": "SensMe / Music channels sub-icon" },
+        { "rco": "topmenu_icon.rco", "resource_name": "DQ", "width": 4, "height": 4, "category": "focus", "description": "SensMe focus" },
+        { "rco": "system_plugin.rco", "resource_name": "tex_default_music_icon", "width": 32, "height": 32, "category": "system", "description": "Default music file icon" }
       ]
     },
     {
@@ -139,38 +60,14 @@
       "vita_xml_tags": ["m_video"],
       "fallback_vita_ids": ["camera", "music"],
       "targets": [
-        {
-          "rco": "topmenu_icon.rco",
-          "resource_name": "AN",
-          "width": 42,
-          "height": 42,
-          "category": "category",
-          "description": "XMB Video category icon (6.60/6.61)"
-        },
-        {
-          "rco": "topmenu_icon.rco",
-          "resource_name": "AV",
-          "width": 4,
-          "height": 4,
-          "category": "shadow",
-          "description": "XMB Video category shadow (cleared transparent)"
-        },
-        {
-          "rco": "topmenu_icon.rco",
-          "resource_name": "BD",
-          "width": 4,
-          "height": 4,
-          "category": "focus",
-          "description": "XMB Video category focus (cleared transparent)"
-        },
-        {
-          "rco": "system_plugin.rco",
-          "resource_name": "tex_default_video_icon",
-          "width": 32,
-          "height": 32,
-          "category": "system",
-          "description": "Default video file icon"
-        }
+        { "rco": "topmenu_icon.rco", "resource_name": "AN", "width": 42, "height": 42, "category": "category", "description": "XMB Video category" },
+        { "rco": "topmenu_icon.rco", "resource_name": "AV", "width": 4, "height": 4, "category": "shadow", "description": "XMB Video shadow" },
+        { "rco": "topmenu_icon.rco", "resource_name": "BD", "width": 4, "height": 4, "category": "focus", "description": "XMB Video focus" },
+        { "rco": "topmenu_icon.rco", "resource_name": "BV", "width": 32, "height": 32, "category": "subitem", "description": "Video Settings sub-icon" },
+        { "rco": "topmenu_icon.rco", "resource_name": "CX", "width": 4, "height": 4, "category": "focus", "description": "Video Settings focus" },
+        { "rco": "topmenu_icon.rco", "resource_name": "CF", "width": 32, "height": 32, "category": "subitem", "description": "Connected Display Settings sub-icon" },
+        { "rco": "topmenu_icon.rco", "resource_name": "DH", "width": 4, "height": 4, "category": "focus", "description": "Connected Display Settings focus" },
+        { "rco": "system_plugin.rco", "resource_name": "tex_default_video_icon", "width": 32, "height": 32, "category": "system", "description": "Default video file icon" }
       ]
     },
     {
@@ -178,46 +75,14 @@
       "vita_xml_tags": ["m_trophy"],
       "fallback_vita_ids": ["welcome_park", "party"],
       "targets": [
-        {
-          "rco": "topmenu_icon.rco",
-          "resource_name": "AO",
-          "width": 42,
-          "height": 42,
-          "category": "category",
-          "description": "XMB Game category icon (6.60/6.61)"
-        },
-        {
-          "rco": "topmenu_icon.rco",
-          "resource_name": "AW",
-          "width": 4,
-          "height": 4,
-          "category": "shadow",
-          "description": "XMB Game category shadow (cleared transparent)"
-        },
-        {
-          "rco": "topmenu_icon.rco",
-          "resource_name": "BE",
-          "width": 4,
-          "height": 4,
-          "category": "focus",
-          "description": "XMB Game category focus (cleared transparent)"
-        },
-        {
-          "rco": "topmenu_icon.rco",
-          "resource_name": "BK",
-          "width": 32,
-          "height": 32,
-          "category": "subitem",
-          "description": "Saved Data Utility sub-icon (6.60/6.61)"
-        },
-        {
-          "rco": "system_plugin.rco",
-          "resource_name": "tex_default_game_icon",
-          "width": 32,
-          "height": 32,
-          "category": "system",
-          "description": "Default game icon"
-        }
+        { "rco": "topmenu_icon.rco", "resource_name": "AO", "width": 42, "height": 42, "category": "category", "description": "XMB Game category" },
+        { "rco": "topmenu_icon.rco", "resource_name": "AW", "width": 4, "height": 4, "category": "shadow", "description": "XMB Game shadow" },
+        { "rco": "topmenu_icon.rco", "resource_name": "BE", "width": 4, "height": 4, "category": "focus", "description": "XMB Game focus" },
+        { "rco": "topmenu_icon.rco", "resource_name": "BK", "width": 32, "height": 32, "category": "subitem", "description": "Saved Data Utility sub-icon" },
+        { "rco": "topmenu_icon.rco", "resource_name": "BS", "width": 4, "height": 4, "category": "focus", "description": "Saved Data Utility focus" },
+        { "rco": "topmenu_icon.rco", "resource_name": "EH", "width": 32, "height": 32, "category": "subitem", "description": "Game Sharing sub-icon" },
+        { "rco": "topmenu_icon.rco", "resource_name": "EP", "width": 4, "height": 4, "category": "focus", "description": "Game Sharing focus" },
+        { "rco": "system_plugin.rco", "resource_name": "tex_default_game_icon", "width": 32, "height": 32, "category": "system", "description": "Default game icon" }
       ]
     },
     {
@@ -225,30 +90,13 @@
       "vita_xml_tags": ["m_browser"],
       "fallback_vita_ids": ["email", "near"],
       "targets": [
-        {
-          "rco": "topmenu_icon.rco",
-          "resource_name": "AP",
-          "width": 42,
-          "height": 42,
-          "category": "category",
-          "description": "XMB Network category icon (6.60/6.61)"
-        },
-        {
-          "rco": "topmenu_icon.rco",
-          "resource_name": "AX",
-          "width": 4,
-          "height": 4,
-          "category": "shadow",
-          "description": "XMB Network category shadow (cleared transparent)"
-        },
-        {
-          "rco": "topmenu_icon.rco",
-          "resource_name": "BF",
-          "width": 4,
-          "height": 4,
-          "category": "focus",
-          "description": "XMB Network category focus (cleared transparent)"
-        }
+        { "rco": "topmenu_icon.rco", "resource_name": "AP", "width": 42, "height": 42, "category": "category", "description": "XMB Network category" },
+        { "rco": "topmenu_icon.rco", "resource_name": "AX", "width": 4, "height": 4, "category": "shadow", "description": "XMB Network shadow" },
+        { "rco": "topmenu_icon.rco", "resource_name": "BF", "width": 4, "height": 4, "category": "focus", "description": "XMB Network focus" },
+        { "rco": "topmenu_icon.rco", "resource_name": "CD", "width": 32, "height": 32, "category": "subitem", "description": "Network Settings sub-icon" },
+        { "rco": "topmenu_icon.rco", "resource_name": "DF", "width": 4, "height": 4, "category": "focus", "description": "Network Settings focus" },
+        { "rco": "topmenu_icon.rco", "resource_name": "EU", "width": 32, "height": 32, "category": "subitem", "description": "Internet Browser sub-icon" },
+        { "rco": "topmenu_icon.rco", "resource_name": "FM", "width": 4, "height": 4, "category": "focus", "description": "Internet Browser focus" }
       ]
     },
     {
@@ -256,30 +104,13 @@
       "vita_xml_tags": ["m_psStore", "m_store"],
       "fallback_vita_ids": ["friend", "party", "browser"],
       "targets": [
-        {
-          "rco": "topmenu_icon.rco",
-          "resource_name": "AQ",
-          "width": 42,
-          "height": 42,
-          "category": "category",
-          "description": "XMB PlayStation Network category icon (6.60/6.61)"
-        },
-        {
-          "rco": "topmenu_icon.rco",
-          "resource_name": "AY",
-          "width": 4,
-          "height": 4,
-          "category": "shadow",
-          "description": "XMB PSN category shadow (cleared transparent)"
-        },
-        {
-          "rco": "topmenu_icon.rco",
-          "resource_name": "BG",
-          "width": 4,
-          "height": 4,
-          "category": "focus",
-          "description": "XMB PSN category focus (cleared transparent)"
-        }
+        { "rco": "topmenu_icon.rco", "resource_name": "AQ", "width": 42, "height": 42, "category": "category", "description": "XMB PlayStation Network category" },
+        { "rco": "topmenu_icon.rco", "resource_name": "AY", "width": 4, "height": 4, "category": "shadow", "description": "XMB PSN shadow" },
+        { "rco": "topmenu_icon.rco", "resource_name": "BG", "width": 4, "height": 4, "category": "focus", "description": "XMB PSN focus" },
+        { "rco": "topmenu_icon.rco", "resource_name": "FU", "width": 32, "height": 32, "category": "subitem", "description": "PSN Sign Up sub-icon" },
+        { "rco": "topmenu_icon.rco", "resource_name": "GC", "width": 4, "height": 4, "category": "focus", "description": "PSN Sign Up focus" },
+        { "rco": "topmenu_icon.rco", "resource_name": "FV", "width": 32, "height": 32, "category": "subitem", "description": "PlayStation Store sub-icon" },
+        { "rco": "topmenu_icon.rco", "resource_name": "GD", "width": 4, "height": 4, "category": "focus", "description": "PlayStation Store focus" }
       ]
     },
     {
@@ -287,29 +118,43 @@
       "vita_xml_tags": ["m_hostCollabo"],
       "fallback_vita_ids": ["ps3_link", "settings"],
       "targets": [
-        {
-          "rco": "topmenu_icon.rco",
-          "resource_name": "BH",
-          "width": 32,
-          "height": 32,
-          "category": "subitem",
-          "description": "UMD / Storage disc sub-icon (6.60/6.61)"
-        }
+        { "rco": "topmenu_icon.rco", "resource_name": "BH", "width": 32, "height": 32, "category": "subitem", "description": "UMD Disc sub-icon" },
+        { "rco": "topmenu_icon.rco", "resource_name": "BP", "width": 4, "height": 4, "category": "focus", "description": "UMD Disc focus" },
+        { "rco": "topmenu_icon.rco", "resource_name": "BU", "width": 32, "height": 32, "category": "subitem", "description": "USB Connection sub-icon" },
+        { "rco": "topmenu_icon.rco", "resource_name": "CW", "width": 4, "height": 4, "category": "focus", "description": "USB Connection focus" },
+        { "rco": "topmenu_icon.rco", "resource_name": "EJ", "width": 32, "height": 32, "category": "subitem", "description": "Memory Stick alt sub-icon" },
+        { "rco": "topmenu_icon.rco", "resource_name": "ER", "width": 4, "height": 4, "category": "focus", "description": "Memory Stick alt focus" }
       ]
     },
     {
       "vita_id": "ps3_link",
-      "vita_xml_tags": ["m_ps3Link", "m_power"],
+      "vita_xml_tags": ["m_ps3Link"],
       "fallback_vita_ids": ["ps4_link", "host_collabo"],
       "targets": [
-        {
-          "rco": "topmenu_icon.rco",
-          "resource_name": "BI",
-          "width": 32,
-          "height": 32,
-          "category": "subitem",
-          "description": "Memory Stick sub-icon (6.60/6.61)"
-        }
+        { "rco": "topmenu_icon.rco", "resource_name": "BI", "width": 32, "height": 32, "category": "subitem", "description": "Memory Stick sub-icon" },
+        { "rco": "topmenu_icon.rco", "resource_name": "BQ", "width": 4, "height": 4, "category": "focus", "description": "Memory Stick focus" },
+        { "rco": "topmenu_icon.rco", "resource_name": "CE", "width": 32, "height": 32, "category": "subitem", "description": "Wireless / Remote Settings sub-icon" },
+        { "rco": "topmenu_icon.rco", "resource_name": "DG", "width": 4, "height": 4, "category": "focus", "description": "Wireless Settings focus" },
+        { "rco": "topmenu_icon.rco", "resource_name": "EV", "width": 32, "height": 32, "category": "subitem", "description": "Remote Play / Radio sub-icon" },
+        { "rco": "topmenu_icon.rco", "resource_name": "FN", "width": 4, "height": 4, "category": "focus", "description": "Remote Play focus" }
+      ]
+    },
+    {
+      "vita_id": "ps4_link",
+      "vita_xml_tags": ["m_ps4Link"],
+      "fallback_vita_ids": ["ps3_link", "settings"],
+      "targets": [
+        { "rco": "topmenu_icon.rco", "resource_name": "BT", "width": 32, "height": 32, "category": "subitem", "description": "System Update sub-icon" },
+        { "rco": "topmenu_icon.rco", "resource_name": "CV", "width": 4, "height": 4, "category": "focus", "description": "System Update focus" }
+      ]
+    },
+    {
+      "vita_id": "power",
+      "vita_xml_tags": ["m_power"],
+      "fallback_vita_ids": ["settings"],
+      "targets": [
+        { "rco": "topmenu_icon.rco", "resource_name": "CA", "width": 32, "height": 32, "category": "subitem", "description": "Power Save Settings sub-icon" },
+        { "rco": "topmenu_icon.rco", "resource_name": "DC", "width": 4, "height": 4, "category": "focus", "description": "Power Save Settings focus" }
       ]
     },
     {
@@ -317,14 +162,59 @@
       "vita_xml_tags": ["m_calendar"],
       "fallback_vita_ids": ["message", "settings"],
       "targets": [
-        {
-          "rco": "topmenu_icon.rco",
-          "resource_name": "BJ",
-          "width": 32,
-          "height": 32,
-          "category": "subitem",
-          "description": "Folder sub-icon (6.60/6.61)"
-        }
+        { "rco": "topmenu_icon.rco", "resource_name": "BJ", "width": 32, "height": 32, "category": "subitem", "description": "Folder sub-icon" },
+        { "rco": "topmenu_icon.rco", "resource_name": "BR", "width": 4, "height": 4, "category": "focus", "description": "Folder focus" },
+        { "rco": "topmenu_icon.rco", "resource_name": "BZ", "width": 32, "height": 32, "category": "subitem", "description": "Date and Time Settings sub-icon" },
+        { "rco": "topmenu_icon.rco", "resource_name": "DB", "width": 4, "height": 4, "category": "focus", "description": "Date and Time Settings focus" },
+        { "rco": "topmenu_icon.rco", "resource_name": "EK", "width": 32, "height": 32, "category": "subitem", "description": "Folder alt sub-icon" },
+        { "rco": "topmenu_icon.rco", "resource_name": "ES", "width": 4, "height": 4, "category": "focus", "description": "Folder alt focus" }
+      ]
+    },
+    {
+      "vita_id": "friend",
+      "vita_xml_tags": ["m_friend"],
+      "fallback_vita_ids": ["party", "message"],
+      "targets": [
+        { "rco": "topmenu_icon.rco", "resource_name": "FW", "width": 32, "height": 32, "category": "subitem", "description": "PSN Account Management sub-icon" },
+        { "rco": "topmenu_icon.rco", "resource_name": "GE", "width": 4, "height": 4, "category": "focus", "description": "PSN Account Management focus" }
+      ]
+    },
+    {
+      "vita_id": "message",
+      "vita_xml_tags": ["m_message"],
+      "fallback_vita_ids": ["email", "friend"],
+      "targets": [
+        { "rco": "topmenu_icon.rco", "resource_name": "EW", "width": 32, "height": 32, "category": "subitem", "description": "RSS Channel sub-icon" },
+        { "rco": "topmenu_icon.rco", "resource_name": "FO", "width": 4, "height": 4, "category": "focus", "description": "RSS Channel focus" },
+        { "rco": "topmenu_icon.rco", "resource_name": "FX", "width": 32, "height": 32, "category": "subitem", "description": "Information Board sub-icon" },
+        { "rco": "topmenu_icon.rco", "resource_name": "GF", "width": 4, "height": 4, "category": "focus", "description": "Information Board focus" }
+      ]
+    },
+    {
+      "vita_id": "email",
+      "vita_xml_tags": ["m_email"],
+      "fallback_vita_ids": ["message", "browser"],
+      "targets": [
+        { "rco": "topmenu_icon.rco", "resource_name": "FB", "width": 32, "height": 32, "category": "subitem", "description": "Internet Search sub-icon" },
+        { "rco": "topmenu_icon.rco", "resource_name": "FT", "width": 4, "height": 4, "category": "focus", "description": "Internet Search focus" }
+      ]
+    },
+    {
+      "vita_id": "party",
+      "vita_xml_tags": ["m_party"],
+      "fallback_vita_ids": ["friend", "music"],
+      "targets": [
+        { "rco": "topmenu_icon.rco", "resource_name": "EZ", "width": 32, "height": 32, "category": "subitem", "description": "Skype / Voice sub-icon" },
+        { "rco": "topmenu_icon.rco", "resource_name": "FR", "width": 4, "height": 4, "category": "focus", "description": "Skype focus" }
+      ]
+    },
+    {
+      "vita_id": "near",
+      "vita_xml_tags": ["m_near"],
+      "fallback_vita_ids": ["browser", "friend"],
+      "targets": [
+        { "rco": "topmenu_icon.rco", "resource_name": "CG", "width": 32, "height": 32, "category": "subitem", "description": "Bluetooth Settings sub-icon" },
+        { "rco": "topmenu_icon.rco", "resource_name": "DI", "width": 4, "height": 4, "category": "focus", "description": "Bluetooth Settings focus" }
       ]
     },
     {
@@ -332,14 +222,9 @@
       "vita_xml_tags": ["m_parental"],
       "fallback_vita_ids": ["settings"],
       "targets": [
-        {
-          "rco": "topmenu_plugin.rco",
-          "resource_name": "tex_parental",
-          "width": 32,
-          "height": 32,
-          "category": "subitem",
-          "description": "Parental Control icon (topmenu_plugin.rco)"
-        }
+        { "rco": "topmenu_icon.rco", "resource_name": "CC", "width": 32, "height": 32, "category": "subitem", "description": "Security Settings sub-icon" },
+        { "rco": "topmenu_icon.rco", "resource_name": "DE", "width": 4, "height": 4, "category": "focus", "description": "Security Settings focus" },
+        { "rco": "topmenu_plugin.rco", "resource_name": "tex_parental", "width": 32, "height": 32, "category": "subitem", "description": "Parental Control icon" }
       ]
     },
     {
@@ -347,47 +232,15 @@
       "vita_xml_tags": ["m_noNoticeFilePath"],
       "fallback_vita_ids": ["notice", "settings"],
       "targets": [
-        {
-          "rco": "system_plugin.rco",
-          "resource_name": "tex_temporary_icon",
-          "width": 32,
-          "height": 32,
-          "category": "system",
-          "description": "System default placeholder icon"
-        }
+        { "rco": "system_plugin.rco", "resource_name": "tex_temporary_icon", "width": 32, "height": 32, "category": "system", "description": "System default placeholder icon" }
       ]
     }
   ],
   "sounds": [
-    {
-      "vita_id": "cursor",
-      "rco": "system_plugin.rco",
-      "resource_name": "snd_cursor",
-      "description": "XMB navigation cursor sound"
-    },
-    {
-      "vita_id": "decide",
-      "rco": "system_plugin.rco",
-      "resource_name": "snd_decide",
-      "description": "XMB confirm/select sound"
-    },
-    {
-      "vita_id": "cancel",
-      "rco": "system_plugin.rco",
-      "resource_name": "snd_cancel",
-      "description": "XMB cancel/back sound"
-    },
-    {
-      "vita_id": "option",
-      "rco": "system_plugin.rco",
-      "resource_name": "snd_option",
-      "description": "XMB options menu sound"
-    },
-    {
-      "vita_id": "boot",
-      "rco": "opening_plugin.rco",
-      "resource_name": "snd_boot",
-      "description": "PSP coldboot startup sound"
-    }
+    { "vita_id": "cursor", "rco": "system_plugin.rco", "resource_name": "snd_cursor", "description": "XMB navigation cursor sound" },
+    { "vita_id": "decide", "rco": "system_plugin.rco", "resource_name": "snd_decide", "description": "XMB confirm/select sound" },
+    { "vita_id": "cancel", "rco": "system_plugin.rco", "resource_name": "snd_cancel", "description": "XMB cancel/back sound" },
+    { "vita_id": "option", "rco": "system_plugin.rco", "resource_name": "snd_option", "description": "XMB options menu sound" },
+    { "vita_id": "boot", "rco": "opening_plugin.rco", "resource_name": "snd_boot", "description": "PSP coldboot startup sound" }
   ]
 }
