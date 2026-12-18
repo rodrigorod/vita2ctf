@@ -163,12 +163,13 @@ type xmlGenericElement struct {
 }
 
 type xmlInfoBarProperty struct {
-	BarColor        string `xml:"m_barColor"`
-	IndicatorColor  string `xml:"m_indicatorColor"`
-	NoticeFontColor string `xml:"m_noticeFontColor"`
-	NoticeGlowColor string `xml:"m_noticeGlowColor"`
-	NoticeFilePath  string `xml:"m_noticeFilePath"`
-	NoNoticePath    string `xml:"m_noNoticeFilePath"`
+	BarColor          string `xml:"m_barColor"`
+	IndicatorColor    string `xml:"m_indicatorColor"`
+	NoticeFontColor   string `xml:"m_noticeFontColor"`
+	NoticeGlowColor   string `xml:"m_noticeGlowColor"`
+	NoticeFilePath    string `xml:"m_noticeFilePath"`
+	NewNoticeFilePath string `xml:"m_newNoticeFilePath"`
+	NoNoticePath      string `xml:"m_noNoticeFilePath"`
 }
 
 type xmlInfoProperty struct {
@@ -245,6 +246,13 @@ func ParseThemeXML(r io.Reader, rootDir string) (*Theme, error) {
 	}
 	// Strip UTF-8 BOM if present (common in Windows-edited Vita themes).
 	rawBytes = bytes.TrimPrefix(rawBytes, []byte{0xEF, 0xBB, 0xBF})
+	// Some community theme generators (e.g. Vita Theme Builder) prepend a malformed
+	// pseudo-PI line like `<?THIS THEME WAS GENERATED...>` before `<?xml ...?>` or `<theme`.
+	if idx := bytes.Index(rawBytes, []byte("<?xml")); idx > 0 {
+		rawBytes = rawBytes[idx:]
+	} else if idx := bytes.Index(rawBytes, []byte("<theme")); idx > 0 {
+		rawBytes = rawBytes[idx:]
+	}
 
 	var raw xmlTheme
 	if err := xml.Unmarshal(rawBytes, &raw); err != nil {
@@ -292,7 +300,11 @@ func ParseThemeXML(r io.Reader, rootDir string) (*Theme, error) {
 		barProp = raw.InformationBarProperty
 	}
 	if barProp != nil {
-		noticePath := resolveAssetPath(rootDir, barProp.NoticeFilePath)
+		noticeRel := barProp.NoticeFilePath
+		if strings.TrimSpace(noticeRel) == "" {
+			noticeRel = barProp.NewNoticeFilePath
+		}
+		noticePath := resolveAssetPath(rootDir, noticeRel)
 		noNoticePath := resolveAssetPath(rootDir, barProp.NoNoticePath)
 		theme.InfoBar = InfoBar{
 			BarColor:        mustOrRawColor(barProp.BarColor),
