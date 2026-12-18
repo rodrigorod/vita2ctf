@@ -43,7 +43,7 @@ func TestCLIConvertAssetsOnly(t *testing.T) {
 		t.Fatal(err)
 	}
 
-	cmd := newRootCmd()
+	cmd := newRootCmd(nil)
 	cmd.SetArgs([]string{"convert", "-i", themeDir, "-o", outDir, "--assets-only"})
 	if err := cmd.Execute(); err != nil {
 		t.Fatalf("CLI convert --assets-only failed: %v", err)

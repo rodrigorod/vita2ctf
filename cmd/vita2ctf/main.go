@@ -3,9 +3,11 @@ package main
 import (
 	"context"
 	"fmt"
+	"io"
 	"log/slog"
 	"os"
 	"os/signal"
+	"strings"
 	"syscall"
 	"time"
 
@@ -14,48 +16,53 @@ import (
 	"github.com/vita2ctf/vita2ctf/internal/builder"
 	"github.com/vita2ctf/vita2ctf/internal/media"
 	"github.com/vita2ctf/vita2ctf/internal/tools"
+	"github.com/vita2ctf/vita2ctf/internal/ui"
 )
 
 // version is set at build time via -ldflags "-X main.version=...".
 var version = "dev"
 
 func main() {
-	if err := newRootCmd().Execute(); err != nil {
+	printer := ui.New(os.Stdout)
+	if err := newRootCmd(printer).Execute(); err != nil {
+		printer.StepError(err)
 		os.Exit(1)
 	}
 }
 
-func newRootCmd() *cobra.Command {
+func newRootCmd(printer *ui.Printer) *cobra.Command {
+	if printer == nil {
+		printer = ui.New(os.Stdout)
+	}
 	var verbose bool
 
 	rootCmd := &cobra.Command{
-		Use:     "vita2ctf",
-		Short:   "Convert PS Vita LiveArea themes into PSP CXMB 6.60/6.61 CTF themes",
-		Long:    "vita2ctf parses a PS Vita theme folder (theme.xml), converts wallpapers, icons and audio for the PSP XMB, maps icons via an embedded or custom JSON table, and compiles a .ctf theme via RCOmage, GimConv, and ctftool.",
-		Version: version,
-		SilenceUsage: true,
+		Use:           "vita2ctf",
+		Short:         "Convert PS Vita LiveArea themes into PSP CXMB 6.60/6.61 CTF themes",
+		Long:          "vita2ctf parses a PS Vita theme folder (theme.xml), converts wallpapers, icons and audio for the PSP XMB, maps icons via an embedded or custom JSON table, and compiles a CXMB 6.60/6.61 .ctf theme.",
+		Version:       version,
+		SilenceUsage:  true,
+		SilenceErrors: true,
 	}
 
 	rootCmd.PersistentFlags().BoolVarP(&verbose, "verbose", "v", false, "Enable detailed debug logging")
 
-	rootCmd.AddCommand(newConvertCmd(&verbose))
-	rootCmd.AddCommand(newCheckToolsCmd(&verbose))
+	rootCmd.AddCommand(newConvertCmd(printer, &verbose))
+	rootCmd.AddCommand(newCheckToolsCmd(printer, &verbose))
 
 	return rootCmd
 }
 
 func newLogger(verbose bool) *slog.Logger {
-	level := slog.LevelInfo
-	if verbose {
-		level = slog.LevelDebug
+	if !verbose {
+		return slog.New(slog.NewTextHandler(io.Discard, nil))
 	}
-	handler := slog.NewTextHandler(os.Stderr, &slog.HandlerOptions{
-		Level: level,
-	})
-	return slog.New(handler)
+	return slog.New(slog.NewTextHandler(os.Stderr, &slog.HandlerOptions{
+		Level: slog.LevelDebug,
+	}))
 }
 
-func newConvertCmd(verbose *bool) *cobra.Command {
+func newConvertCmd(printer *ui.Printer, verbose *bool) *cobra.Command {
 	var (
 		inputDir           string
 		baseFWDir          string
@@ -73,12 +80,19 @@ func newConvertCmd(verbose *bool) *cobra.Command {
 	cmd := &cobra.Command{
 		Use:   "convert",
 		Short: "Convert a PS Vita theme folder into PSP assets or a .ctf theme",
-		Example: `  # Quick test without external PSP binaries (converts images/sounds + mapping)
+		Example: `  # Quick preview without external PSP tools
   vita2ctf convert -i ./my_vita_theme -o ./out_assets --assets-only
 
   # Full conversion to a PSP 6.61 CXMB .ctf theme
   vita2ctf convert -i ./my_vita_theme -b ./psp_fw_661 -o ./my_theme.ctf --fw-version 661`,
 		RunE: func(cmd *cobra.Command, args []string) error {
+			modeLabel := fmt.Sprintf("PS Vita → PSP CXMB %s", fwVersion)
+			if assetsOnly {
+				modeLabel = "PS Vita → PSP Assets (--assets-only)"
+			}
+			printer.Banner(version, modeLabel)
+
+			startedAt := time.Now()
 			logger := newLogger(*verbose)
 			ctx, stop := signal.NotifyContext(context.Background(), os.Interrupt, syscall.SIGTERM)
 			defer stop()
@@ -96,15 +110,20 @@ func newConvertCmd(verbose *bool) *cobra.Command {
 				BootClipDuration:   bootDuration,
 				ToolsDir:           toolsDir,
 				Logger:             logger,
+				OnStep: func(step, detail string, elapsed time.Duration) {
+					printer.StepDone(step, detail, elapsed)
+				},
 			})
 
 			report, err := p.Run(ctx)
 			if err != nil {
-				logger.Error("conversion failed", "error", err)
 				return err
 			}
 
-			printSummary(report)
+			for _, w := range report.SkippedWarnings {
+				printer.StepWarn(w)
+			}
+			printSummaryCard(printer, report, time.Since(startedAt))
 			return nil
 		},
 	}
@@ -118,7 +137,7 @@ func newConvertCmd(verbose *bool) *cobra.Command {
 	cmd.Flags().BoolVar(&generateMonthlyBMP, "monthly-bmp", true, "Generate PSP 01-12.bmp from Vita background pages")
 	cmd.Flags().BoolVar(&bgmToBoot, "bgm-to-boot", false, "Convert a short excerpt of Vita BGM into a PSP coldboot sound (snd_boot.vag)")
 	cmd.Flags().DurationVar(&bootDuration, "boot-duration", media.DefaultBootClipDuration, "Clip duration when --bgm-to-boot is enabled")
-	cmd.Flags().StringVar(&fwVersion, "fw-version", "660", "Target PSP CXMB firmware version for ctftool (660 or 661)")
+	cmd.Flags().StringVar(&fwVersion, "fw-version", "660", "Target PSP CXMB firmware version (660 or 661)")
 	cmd.Flags().StringVar(&toolsDir, "tools-dir", "", "Additional directory to search for external CLI tools")
 
 	_ = cmd.MarkFlagRequired("input")
@@ -126,62 +145,58 @@ func newConvertCmd(verbose *bool) *cobra.Command {
 	return cmd
 }
 
-func newCheckToolsCmd(verbose *bool) *cobra.Command {
+func newCheckToolsCmd(printer *ui.Printer, verbose *bool) *cobra.Command {
 	var toolsDir string
 
 	cmd := &cobra.Command{
 		Use:   "check-tools",
 		Short: "Check availability of external PSP and audio CLI tools",
 		RunE: func(cmd *cobra.Command, args []string) error {
+			printer.Banner(version, "External Tool Diagnostics")
+
 			logger := newLogger(*verbose)
 			var extra []string
 			if toolsDir != "" {
 				extra = append(extra, toolsDir)
 			}
 			reg := tools.Discover(extra...)
-
 			logger.Debug("searched tool directories", "dirs", reg.SearchDirs)
 
-			fmt.Println("vita2ctf External Tool Check")
-			fmt.Println("============================")
-			if len(reg.SearchDirs) > 0 {
-				fmt.Printf("Local tool folders checked: %v\n", reg.SearchDirs)
-			} else {
-				fmt.Println("Local tool folders checked: (none found; create ./tools/ to bundle binaries)")
-			}
-			fmt.Println()
-
-			fmt.Println("[PSP Theme Compilation Tools - required for full .ctf builds]")
+			printer.Section("PSP Theme Compilation")
 			for _, st := range reg.Ordered {
 				if st.Spec.Category != "psp" {
 					continue
 				}
-				printToolStatus(st)
+				renderToolRow(printer, st, false)
 			}
 
-			fmt.Println()
-			fmt.Println("[Audio Conversion Tools - optional, required for .at9 -> .vag]")
+			fmt.Fprintln(printer.Out)
+			printer.Section("Audio Conversion (.at9 → .vag)")
+			hasAT9 := reg.Has(tools.ToolVgmstream) || reg.Has(tools.ToolAt9Tool)
 			for _, st := range reg.Ordered {
 				if st.Spec.Category != "audio" {
 					continue
 				}
-				printToolStatus(st)
+				isOptional := st.Spec.ID == tools.ToolAt9Tool && hasAT9
+				renderToolRow(printer, st, isOptional)
 			}
 
-			fmt.Println()
 			ctfErr := reg.ValidateCTFBuild()
 			audioErr := reg.ValidateAudio()
 
-			if ctfErr == nil {
-				fmt.Println("Status: Ready for full .ctf compilation.")
-			} else {
-				fmt.Println("Status: Missing required PSP tools for full .ctf builds (note: '--assets-only' still works without them).")
+			ctfStatus := printer.Green("Ready for full .ctf compilation")
+			if ctfErr != nil {
+				ctfStatus = printer.Yellow("Missing RCOmage (--assets-only still works)")
 			}
-			if audioErr == nil {
-				fmt.Println("Audio : Ready for .at9 -> .wav -> .vag conversion.")
-			} else {
-				fmt.Println("Audio : Audio conversion tools incomplete (SFX/coldboot conversion will be skipped).")
+			audioStatus := printer.Green("Ready (.at9 → .wav → .vag)")
+			if audioErr != nil {
+				audioStatus = printer.Yellow("Incomplete (audio conversion will be skipped)")
 			}
+
+			printer.Card("Status", []ui.KV{
+				{Key: "CTF Build", Value: ctfStatus},
+				{Key: "Audio", Value: audioStatus},
+			})
 
 			if ctfErr != nil {
 				return fmt.Errorf("one or more required PSP build tools are missing")
@@ -194,46 +209,56 @@ func newCheckToolsCmd(verbose *bool) *cobra.Command {
 	return cmd
 }
 
-func printToolStatus(st tools.ToolStatus) {
+func renderToolRow(printer *ui.Printer, st tools.ToolStatus, optional bool) {
 	if st.Found {
-		fmt.Printf("  [OK]       %-14s -> %s (%s)\n", st.Spec.DisplayName, st.Path, st.Source)
+		printer.ToolRow("ok", st.Spec.DisplayName, st.Path, "")
 		return
 	}
 	if st.Spec.HasBuiltinFallb {
-		fmt.Printf("  [BUILT-IN] %-14s -> %s\n", st.Spec.DisplayName, st.Spec.BuiltinNote)
+		printer.ToolRow("builtin", st.Spec.DisplayName, st.Spec.BuiltinNote, "")
 		return
 	}
-	fmt.Printf("  [MISSING]  %-14s - %s\n", st.Spec.DisplayName, st.Spec.RequiredFor)
-	fmt.Printf("             Hint: %s\n", st.Spec.DownloadHint)
+	if optional {
+		printer.ToolRow("optional", st.Spec.DisplayName, "optional (vgmstream-cli already installed)", "")
+		return
+	}
+	printer.ToolRow("missing", st.Spec.DisplayName, st.Spec.RequiredFor, st.Spec.DownloadHint)
 }
 
-func printSummary(r *builder.BuildReport) {
-	fmt.Println()
+func printSummaryCard(printer *ui.Printer, r *builder.BuildReport, total time.Duration) {
+	title := "CTF Build Complete"
 	if r.AssetsOnly {
-		fmt.Printf("Assets conversion complete: %s\n", r.OutputPath)
-	} else {
-		fmt.Printf("CTF theme built: %s\n", r.OutputPath)
+		title = "Assets Conversion Complete"
 	}
+
+	rows := []ui.KV{}
 	if r.ThemeTitle != "" {
-		fmt.Printf("  Theme       : %s", r.ThemeTitle)
+		themeStr := printer.Bold(r.ThemeTitle)
 		if r.ThemeProvider != "" {
-			fmt.Printf(" (by %s)", r.ThemeProvider)
+			themeStr += " " + printer.Dim("by "+r.ThemeProvider)
 		}
-		fmt.Println()
+		rows = append(rows, ui.KV{Key: "Theme", Value: themeStr})
 	}
-	fmt.Printf("  Wallpapers  : %d converted (480x272 PNG & BMP)\n", len(r.WallpapersPNG))
-	if r.MonthlyBMPPath != "" {
-		fmt.Printf("  01-12.bmp   : %s\n", r.MonthlyBMPPath)
+
+	outDisplay := printer.Green(r.OutputPath)
+	if !r.AssetsOnly {
+		if info, err := os.Stat(r.OutputPath); err == nil {
+			outDisplay += " " + printer.Dim("("+ui.HumanBytes(info.Size())+")")
+		}
 	}
-	fmt.Printf("  Icons       : %d mapped & resized (32-bit PNG)\n", len(r.Icons))
-	fmt.Printf("  Sounds      : %d converted (.vag)\n", len(r.Sounds))
+	rows = append(rows, ui.KV{Key: "Output", Value: outDisplay})
+	rows = append(rows, ui.KV{Key: "Icons", Value: fmt.Sprintf("%d textures", len(r.Icons))})
+	rows = append(rows, ui.KV{Key: "Wallpapers", Value: fmt.Sprintf("%d (480×272)", len(r.WallpapersPNG))})
+	if len(r.Sounds) > 0 {
+		rows = append(rows, ui.KV{Key: "Sounds", Value: fmt.Sprintf("%d (.vag)", len(r.Sounds))})
+	}
 	if len(r.ModifiedRCOs) > 0 {
-		fmt.Printf("  Modified RCO: %v\n", r.ModifiedRCOs)
-	}
-	if len(r.SkippedWarnings) > 0 {
-		fmt.Printf("  Warnings    : %d (use -v for details)\n", len(r.SkippedWarnings))
+		rows = append(rows, ui.KV{Key: "Modified RCOs", Value: strings.Join(r.ModifiedRCOs, ", ")})
 	}
 	if r.TempDir != "" {
-		fmt.Printf("  Temp dir    : %s\n", r.TempDir)
+		rows = append(rows, ui.KV{Key: "Temp Dir", Value: printer.Dim(r.TempDir)})
 	}
+	rows = append(rows, ui.KV{Key: "Elapsed", Value: printer.Dim(fmt.Sprintf("%.2fs", total.Seconds()))})
+
+	printer.Card(title, rows)
 }

@@ -33,6 +33,7 @@ type Options struct {
 	BootClipDuration   time.Duration
 	ToolsDir           string
 	Logger             *slog.Logger
+	OnStep             func(step, detail string, elapsed time.Duration)
 }
 
 // ConvertedIcon records a converted PNG icon and its PSP RCO target.
@@ -106,6 +107,12 @@ func New(opts Options) *Pipeline {
 	}
 }
 
+func (p *Pipeline) reportStep(step, detail string, start time.Time) {
+	if p.opts.OnStep != nil {
+		p.opts.OnStep(step, detail, time.Since(start))
+	}
+}
+
 // Run executes the conversion pipeline and returns a detailed BuildReport.
 func (p *Pipeline) Run(ctx context.Context) (*BuildReport, error) {
 	if strings.TrimSpace(p.opts.InputDir) == "" {
@@ -122,6 +129,7 @@ func (p *Pipeline) Run(ctx context.Context) (*BuildReport, error) {
 	}
 
 	// 1. Parse PS Vita theme.xml.
+	t0 := time.Now()
 	p.log.Info("parsing PS Vita theme", "input", p.opts.InputDir)
 	theme, err := parser.ParseThemeDir(p.opts.InputDir)
 	if err != nil {
@@ -135,6 +143,11 @@ func (p *Pipeline) Run(ctx context.Context) (*BuildReport, error) {
 		"has_bgm", theme.BGMPath != "",
 		"sfx_count", len(theme.SFX),
 	)
+	themeLabel := theme.Info.Title
+	if themeLabel == "" {
+		themeLabel = filepath.Base(theme.RootDir)
+	}
+	p.reportStep("Parsed theme.xml", fmt.Sprintf("%s (%d icons, %d wallpapers)", themeLabel, len(theme.Icons), len(theme.Backgrounds)), t0)
 
 	// 2. Load icon/sound mapping (embedded default or external override).
 	m, err := mapper.Load(p.opts.MappingPath)
@@ -235,6 +248,7 @@ func (p *Pipeline) Run(ctx context.Context) (*BuildReport, error) {
 
 	// 6. Convert icons (CatmullRom -> 42x42 / 32x32 32-bit PNG with Vita bubble mask;
 	// shadow/focus slots get clean transparent PNGs so no grey square boxes appear on PSP XMB).
+	tIcons := time.Now()
 	p.log.Info("converting icons", "targets", len(resolved.Icons))
 	for _, ri := range resolved.Icons {
 		rcoStem := strings.TrimSuffix(ri.Target.RCO, filepath.Ext(ri.Target.RCO))
@@ -267,8 +281,10 @@ func (p *Pipeline) Run(ctx context.Context) (*BuildReport, error) {
 			PNGPath:         dstPNG,
 		})
 	}
+	p.reportStep("Converted icons", fmt.Sprintf("%d PSP textures (42x42 / 32x32)", len(report.Icons)), tIcons)
 
 	// 7. Convert wallpapers (960x544 -> 480x272 PNG/BMP) and optionally generate 01-12.bmp.
+	tWalls := time.Now()
 	var validBGPaths []string
 	for _, bg := range theme.Backgrounds {
 		if fileExists(bg.ImagePath) {
@@ -304,6 +320,11 @@ func (p *Pipeline) Run(ctx context.Context) (*BuildReport, error) {
 		}
 		report.MonthlyBMPPath = monthlyPath
 	}
+	wallDetail := fmt.Sprintf("%d wallpapers (480x272)", len(report.WallpapersPNG))
+	if report.MonthlyBMPPath != "" {
+		wallDetail += " + 01-12.bmp"
+	}
+	p.reportStep("Converted wallpapers", wallDetail, tWalls)
 
 	// 8. Convert audio (SFX + optional BGM-to-coldboot).
 	p.convertAudio(ctx, theme, resolved.Sounds, assetsRoot, tempDir, report)
@@ -564,8 +585,12 @@ func (p *Pipeline) buildCTF(ctx context.Context, tempDir string, report *BuildRe
 		}
 		report.ModifiedRCOs = append(report.ModifiedRCOs, rcoName)
 	}
+	if len(report.ModifiedRCOs) > 0 {
+		p.reportStep("Patched & rebuilt RCOs", strings.Join(report.ModifiedRCOs, ", "), time.Now())
+	}
 
 	// Step E: Pack final .ctf (uses native Go CXMB 6.60/6.61 packer by default, or external ctftool if installed).
+	tPack := time.Now()
 	if err := os.MkdirAll(filepath.Dir(report.OutputPath), 0o755); err != nil {
 		return fmt.Errorf("create output directory for CTF: %w", err)
 	}
@@ -601,6 +626,7 @@ func (p *Pipeline) buildCTF(ctx context.Context, tempDir string, report *BuildRe
 		return fmt.Errorf("native CTF packer failed: %w", err)
 	}
 	p.log.Info("native CXMB CTF packed", "entries", ctfInfo.FileCount, "magic", fmt.Sprintf("0x%08X", ctfInfo.Magic))
+	p.reportStep("Packed CXMB CTF", fmt.Sprintf("%d entries (FW %s)", ctfInfo.FileCount, p.opts.FirmwareVersion), tPack)
 	return nil
 }
 
