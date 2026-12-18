@@ -1,0 +1,76 @@
+<?xml version="1.0" encoding="utf-8"?>
+<theme format-ver="01.00" package="0100">
+  <HomeProperty>
+    <m_bgParam>
+      <BackgroundParam>
+        <m_imageFilePath>bg/bg_01.png</m_imageFilePath>
+        <m_thumbnailFilePath>bg/bg_01_thumb.png</m_thumbnailFilePath>
+        <m_waveType>11</m_waveType>
+        <m_fontColor>ffffffff</m_fontColor>
+        <m_fontShadow>1</m_fontShadow>
+      </BackgroundParam>
+      <BackgroundParam>
+        <m_imageFilePath>bg\bg_02.png</m_imageFilePath>
+        <m_waveType>11</m_waveType>
+        <m_fontColor>ff102030</m_fontColor>
+        <m_fontShadow>0</m_fontShadow>
+      </BackgroundParam>
+    </m_bgParam>
+    <m_bgmFilePath>audio/bgm.at9</m_bgmFilePath>
+    <m_browser>
+      <m_iconFilePath>icons/icon_browser.png</m_iconFilePath>
+    </m_browser>
+    <m_camera>
+      <m_iconFilePath>icons/icon_camera.png</m_iconFilePath>
+    </m_camera>
+    <m_music>
+      <m_iconFilePath>icons/icon_music.png</m_iconFilePath>
+    </m_music>
+    <m_settings>
+      <m_iconFilePath>icons/icon_settings.png</m_iconFilePath>
+    </m_settings>
+    <m_trophy>
+      <m_iconFilePath>icons/icon_trophy.png</m_iconFilePath>
+    </m_trophy>
+    <m_video>
+      <m_iconFilePath>icons/icon_video.png</m_iconFilePath>
+    </m_video>
+    <m_welcomePark>
+      <m_iconFilePath>icons/icon_welcomepark.png</m_iconFilePath>
+    </m_welcomePark>
+  </HomeProperty>
+  <InfomationBarProperty>
+    <m_barColor>ff001122</m_barColor>
+    <m_indicatorColor>ffeeddcc</m_indicatorColor>
+    <m_noticeFontColor>ffffffff</m_noticeFontColor>
+    <m_noticeGlowColor>8000aaff</m_noticeGlowColor>
+    <m_noticeFilePath>icons/notice.png</m_noticeFilePath>
+    <m_noNoticeFilePath>icons/no_notice.png</m_noNoticeFilePath>
+  </InfomationBarProperty>
+  <InfomationProperty>
+    <m_contentVer>01.00</m_contentVer>
+    <m_homePreviewFilePath>preview_home.png</m_homePreviewFilePath>
+    <m_startPreviewFilePath>preview_start.png</m_startPreviewFilePath>
+    <m_packageImageFilePath>preview_pkg.png</m_packageImageFilePath>
+    <m_title>
+      <m_default>Neon Cyber Vita</m_default>
+      <m_fr>Vita Cyber Néon</m_fr>
+    </m_title>
+    <m_provider>
+      <m_default>vita2ctf community</m_default>
+    </m_provider>
+  </InfomationProperty>
+  <StartScreenProperty>
+    <m_filePath>bg/lockscreen.png</m_filePath>
+    <m_dateColor>ffffcc00</m_dateColor>
+    <m_dateLayout>1</m_dateLayout>
+    <m_notifyBgColor>cc000000</m_notifyBgColor>
+    <m_notifyBorderColor>ff00ffcc</m_notifyBorderColor>
+    <m_notifyFontColor>ffffffff</m_notifyFontColor>
+  </StartScreenProperty>
+  <SoundProperty>
+    <m_cursor>audio/se_cursor.at9</m_cursor>
+    <m_decide>audio/se_decide.at9</m_decide>
+    <m_cancel>audio/se_cancel.at9</m_cancel>
+  </SoundProperty>
+</theme>
