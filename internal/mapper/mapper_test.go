@@ -62,8 +62,8 @@ func TestResolveWithFallbacksAndXMLTags(t *testing.T) {
 	if settingCat.UsedFallback || settingCat.SourcePath != "/theme/icon_settings.png" {
 		t.Errorf("settings target unexpected: %+v", settingCat)
 	}
-	if settingCat.Target.Width != 56 || settingCat.Target.Height != 56 {
-		t.Errorf("expected 56x56 category icon, got %dx%d", settingCat.Target.Width, settingCat.Target.Height)
+	if settingCat.Target.Width != 42 || settingCat.Target.Height != 42 {
+		t.Errorf("expected 42x42 category icon, got %dx%d", settingCat.Target.Width, settingCat.Target.Height)
 	}
 
 	photoCat, ok := byTarget["topmenu_icon.rco/AL"]

@@ -233,13 +233,20 @@ func (p *Pipeline) Run(ctx context.Context) (*BuildReport, error) {
 	report.MissingIcons = resolved.MissingIcons
 	report.MissingSounds = resolved.MissingSounds
 
-	// 6. Convert icons (CatmullRom -> 64x64 / 48x48 32-bit PNG with alpha).
+	// 6. Convert icons (CatmullRom -> 42x42 / 32x32 32-bit PNG with Vita bubble mask;
+	// shadow/focus slots get clean transparent PNGs so no grey square boxes appear on PSP XMB).
 	p.log.Info("converting icons", "targets", len(resolved.Icons))
 	for _, ri := range resolved.Icons {
 		rcoStem := strings.TrimSuffix(ri.Target.RCO, filepath.Ext(ri.Target.RCO))
 		dstPNG := filepath.Join(assetsRoot, "icons", rcoStem, ri.Target.ResourceName+".png")
-		if err := media.ConvertIcon(ri.SourcePath, dstPNG, ri.Target.Width, ri.Target.Height); err != nil {
-			return nil, fmt.Errorf("convert icon %s (%s -> %s): %w", ri.Target.ResourceName, ri.SourcePath, dstPNG, err)
+		if ri.Target.Category == "shadow" || ri.Target.Category == "focus" {
+			if err := media.WriteTransparentPNG(dstPNG, ri.Target.Width, ri.Target.Height); err != nil {
+				return nil, fmt.Errorf("create transparent %s texture %s: %w", ri.Target.Category, ri.Target.ResourceName, err)
+			}
+		} else {
+			if err := media.ConvertIcon(ri.SourcePath, dstPNG, ri.Target.Width, ri.Target.Height); err != nil {
+				return nil, fmt.Errorf("convert icon %s (%s -> %s): %w", ri.Target.ResourceName, ri.SourcePath, dstPNG, err)
+			}
 		}
 		if ri.UsedFallback {
 			p.log.Debug("icon mapped via fallback",
@@ -577,6 +584,10 @@ func (p *Pipeline) buildCTF(ctx context.Context, tempDir string, report *BuildRe
 	if len(report.WallpapersPNG) > 0 {
 		previewImg = report.WallpapersPNG[0]
 	}
+	wallpaperBMP := ""
+	if len(report.WallpapersBMP) > 0 {
+		wallpaperBMP = report.WallpapersBMP[0]
+	}
 	p.log.Info("packing final CTF theme with built-in native CXMB packer", "output", report.OutputPath, "fw", p.opts.FirmwareVersion)
 	ctfInfo, err := PackNativeCTF(CTFPackOptions{
 		StageDir:        packDir,
@@ -584,6 +595,7 @@ func (p *Pipeline) buildCTF(ctx context.Context, tempDir string, report *BuildRe
 		FirmwareVersion: p.opts.FirmwareVersion,
 		ThemeTitle:      report.ThemeTitle,
 		PreviewImage:    previewImg,
+		WallpaperBMP:    wallpaperBMP,
 	})
 	if err != nil {
 		return fmt.Errorf("native CTF packer failed: %w", err)

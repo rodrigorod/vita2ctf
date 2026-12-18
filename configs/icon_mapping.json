@@ -10,26 +10,26 @@
         {
           "rco": "topmenu_icon.rco",
           "resource_name": "AJ",
-          "width": 56,
-          "height": 56,
+          "width": 42,
+          "height": 42,
           "category": "category",
           "description": "XMB Settings category icon (6.60/6.61)"
         },
         {
           "rco": "topmenu_icon.rco",
           "resource_name": "AR",
-          "width": 56,
-          "height": 56,
+          "width": 4,
+          "height": 4,
           "category": "shadow",
-          "description": "XMB Settings category shadow"
+          "description": "XMB Settings category shadow (cleared transparent)"
         },
         {
           "rco": "topmenu_icon.rco",
           "resource_name": "AZ",
-          "width": 56,
-          "height": 56,
+          "width": 4,
+          "height": 4,
           "category": "focus",
-          "description": "XMB Settings category focus"
+          "description": "XMB Settings category focus (cleared transparent)"
         }
       ]
     },
@@ -41,26 +41,26 @@
         {
           "rco": "topmenu_icon.rco",
           "resource_name": "AK",
-          "width": 56,
-          "height": 56,
+          "width": 42,
+          "height": 42,
           "category": "category",
           "description": "XMB Extras category icon (6.60/6.61)"
         },
         {
           "rco": "topmenu_icon.rco",
           "resource_name": "AS",
-          "width": 56,
-          "height": 56,
+          "width": 4,
+          "height": 4,
           "category": "shadow",
-          "description": "XMB Extras category shadow"
+          "description": "XMB Extras category shadow (cleared transparent)"
         },
         {
           "rco": "topmenu_icon.rco",
           "resource_name": "BA",
-          "width": 56,
-          "height": 56,
+          "width": 4,
+          "height": 4,
           "category": "focus",
-          "description": "XMB Extras category focus"
+          "description": "XMB Extras category focus (cleared transparent)"
         }
       ]
     },
@@ -72,26 +72,26 @@
         {
           "rco": "topmenu_icon.rco",
           "resource_name": "AL",
-          "width": 56,
-          "height": 56,
+          "width": 42,
+          "height": 42,
           "category": "category",
           "description": "XMB Photo category icon (6.60/6.61)"
         },
         {
           "rco": "topmenu_icon.rco",
           "resource_name": "AT",
-          "width": 56,
-          "height": 56,
+          "width": 4,
+          "height": 4,
           "category": "shadow",
-          "description": "XMB Photo category shadow"
+          "description": "XMB Photo category shadow (cleared transparent)"
         },
         {
           "rco": "topmenu_icon.rco",
           "resource_name": "BB",
-          "width": 56,
-          "height": 56,
+          "width": 4,
+          "height": 4,
           "category": "focus",
-          "description": "XMB Photo category focus"
+          "description": "XMB Photo category focus (cleared transparent)"
         }
       ]
     },
@@ -103,32 +103,32 @@
         {
           "rco": "topmenu_icon.rco",
           "resource_name": "AM",
-          "width": 56,
-          "height": 56,
+          "width": 42,
+          "height": 42,
           "category": "category",
           "description": "XMB Music category icon (6.60/6.61)"
         },
         {
           "rco": "topmenu_icon.rco",
           "resource_name": "AU",
-          "width": 56,
-          "height": 56,
+          "width": 4,
+          "height": 4,
           "category": "shadow",
-          "description": "XMB Music category shadow"
+          "description": "XMB Music category shadow (cleared transparent)"
         },
         {
           "rco": "topmenu_icon.rco",
           "resource_name": "BC",
-          "width": 56,
-          "height": 56,
+          "width": 4,
+          "height": 4,
           "category": "focus",
-          "description": "XMB Music category focus"
+          "description": "XMB Music category focus (cleared transparent)"
         },
         {
           "rco": "system_plugin.rco",
           "resource_name": "tex_default_music_icon",
-          "width": 48,
-          "height": 48,
+          "width": 32,
+          "height": 32,
           "category": "system",
           "description": "Default music file icon"
         }
@@ -142,32 +142,32 @@
         {
           "rco": "topmenu_icon.rco",
           "resource_name": "AN",
-          "width": 56,
-          "height": 56,
+          "width": 42,
+          "height": 42,
           "category": "category",
           "description": "XMB Video category icon (6.60/6.61)"
         },
         {
           "rco": "topmenu_icon.rco",
           "resource_name": "AV",
-          "width": 56,
-          "height": 56,
+          "width": 4,
+          "height": 4,
           "category": "shadow",
-          "description": "XMB Video category shadow"
+          "description": "XMB Video category shadow (cleared transparent)"
         },
         {
           "rco": "topmenu_icon.rco",
           "resource_name": "BD",
-          "width": 56,
-          "height": 56,
+          "width": 4,
+          "height": 4,
           "category": "focus",
-          "description": "XMB Video category focus"
+          "description": "XMB Video category focus (cleared transparent)"
         },
         {
           "rco": "system_plugin.rco",
           "resource_name": "tex_default_video_icon",
-          "width": 48,
-          "height": 48,
+          "width": 32,
+          "height": 32,
           "category": "system",
           "description": "Default video file icon"
         }
@@ -181,40 +181,40 @@
         {
           "rco": "topmenu_icon.rco",
           "resource_name": "AO",
-          "width": 56,
-          "height": 56,
+          "width": 42,
+          "height": 42,
           "category": "category",
           "description": "XMB Game category icon (6.60/6.61)"
         },
         {
           "rco": "topmenu_icon.rco",
           "resource_name": "AW",
-          "width": 56,
-          "height": 56,
+          "width": 4,
+          "height": 4,
           "category": "shadow",
-          "description": "XMB Game category shadow"
+          "description": "XMB Game category shadow (cleared transparent)"
         },
         {
           "rco": "topmenu_icon.rco",
           "resource_name": "BE",
-          "width": 56,
-          "height": 56,
+          "width": 4,
+          "height": 4,
           "category": "focus",
-          "description": "XMB Game category focus"
+          "description": "XMB Game category focus (cleared transparent)"
         },
         {
           "rco": "topmenu_icon.rco",
           "resource_name": "BK",
-          "width": 48,
-          "height": 48,
+          "width": 32,
+          "height": 32,
           "category": "subitem",
           "description": "Saved Data Utility sub-icon (6.60/6.61)"
         },
         {
           "rco": "system_plugin.rco",
           "resource_name": "tex_default_game_icon",
-          "width": 48,
-          "height": 48,
+          "width": 32,
+          "height": 32,
           "category": "system",
           "description": "Default game icon"
         }
@@ -228,26 +228,26 @@
         {
           "rco": "topmenu_icon.rco",
           "resource_name": "AP",
-          "width": 56,
-          "height": 56,
+          "width": 42,
+          "height": 42,
           "category": "category",
           "description": "XMB Network category icon (6.60/6.61)"
         },
         {
           "rco": "topmenu_icon.rco",
           "resource_name": "AX",
-          "width": 56,
-          "height": 56,
+          "width": 4,
+          "height": 4,
           "category": "shadow",
-          "description": "XMB Network category shadow"
+          "description": "XMB Network category shadow (cleared transparent)"
         },
         {
           "rco": "topmenu_icon.rco",
           "resource_name": "BF",
-          "width": 56,
-          "height": 56,
+          "width": 4,
+          "height": 4,
           "category": "focus",
-          "description": "XMB Network category focus"
+          "description": "XMB Network category focus (cleared transparent)"
         }
       ]
     },
@@ -259,26 +259,26 @@
         {
           "rco": "topmenu_icon.rco",
           "resource_name": "AQ",
-          "width": 56,
-          "height": 56,
+          "width": 42,
+          "height": 42,
           "category": "category",
           "description": "XMB PlayStation Network category icon (6.60/6.61)"
         },
         {
           "rco": "topmenu_icon.rco",
           "resource_name": "AY",
-          "width": 56,
-          "height": 56,
+          "width": 4,
+          "height": 4,
           "category": "shadow",
-          "description": "XMB PSN category shadow"
+          "description": "XMB PSN category shadow (cleared transparent)"
         },
         {
           "rco": "topmenu_icon.rco",
           "resource_name": "BG",
-          "width": 56,
-          "height": 56,
+          "width": 4,
+          "height": 4,
           "category": "focus",
-          "description": "XMB PSN category focus"
+          "description": "XMB PSN category focus (cleared transparent)"
         }
       ]
     },
@@ -290,8 +290,8 @@
         {
           "rco": "topmenu_icon.rco",
           "resource_name": "BH",
-          "width": 48,
-          "height": 48,
+          "width": 32,
+          "height": 32,
           "category": "subitem",
           "description": "UMD / Storage disc sub-icon (6.60/6.61)"
         }
@@ -305,8 +305,8 @@
         {
           "rco": "topmenu_icon.rco",
           "resource_name": "BI",
-          "width": 48,
-          "height": 48,
+          "width": 32,
+          "height": 32,
           "category": "subitem",
           "description": "Memory Stick sub-icon (6.60/6.61)"
         }
@@ -320,8 +320,8 @@
         {
           "rco": "topmenu_icon.rco",
           "resource_name": "BJ",
-          "width": 48,
-          "height": 48,
+          "width": 32,
+          "height": 32,
           "category": "subitem",
           "description": "Folder sub-icon (6.60/6.61)"
         }
@@ -335,8 +335,8 @@
         {
           "rco": "topmenu_plugin.rco",
           "resource_name": "tex_parental",
-          "width": 48,
-          "height": 48,
+          "width": 32,
+          "height": 32,
           "category": "subitem",
           "description": "Parental Control icon (topmenu_plugin.rco)"
         }
@@ -350,8 +350,8 @@
         {
           "rco": "system_plugin.rco",
           "resource_name": "tex_temporary_icon",
-          "width": 48,
-          "height": 48,
+          "width": 32,
+          "height": 32,
           "category": "system",
           "description": "System default placeholder icon"
         }

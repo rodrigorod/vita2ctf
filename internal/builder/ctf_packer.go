@@ -63,7 +63,8 @@ type CTFPackOptions struct {
 	ThemeTitle      string
 	ProductID       string
 	ThemeVersion    string
-	PreviewImage    string // optional wallpaper/preview image path resized to 300x170 BMP in PTF preview header
+	PreviewImage    string // optional wallpaper/preview image path resized to 300x170 BMP in PTF Category 0
+	WallpaperBMP    string // optional 480x272 24-bit BMP embedded in PTF Category 1 as the XMB wallpaper
 }
 
 // CTFEntry mirrors CXMB's packed CtfHeader struct (72 bytes).
@@ -118,8 +119,8 @@ func PackNativeCTF(opts CTFPackOptions) (*CTFInfo, error) {
 		themeVer = "1.00"
 	}
 
-	// Build PTF v1.0 preview header section (bytes 0x000..ptfSectionSize).
-	ptfSection, err := buildPTFPreviewSection(title, productID, pspVerStr, themeVer, opts.PreviewImage)
+	// Build PTF v1.0 preview + wallpaper section (bytes 0x000..ptfSectionSize).
+	ptfSection, err := buildPTFPreviewSection(title, productID, pspVerStr, themeVer, opts.PreviewImage, opts.WallpaperBMP)
 	if err != nil {
 		return nil, fmt.Errorf("build PTF preview header: %w", err)
 	}
@@ -279,8 +280,9 @@ func ReadCTFInfo(ctfPath string) (*CTFInfo, error) {
 	}, nil
 }
 
-// buildPTFPreviewSection generates a valid Sony PTF v1.0 header + Category 0 preview block.
-func buildPTFPreviewSection(title, productID, pspVer, themeVer, previewImgPath string) ([]byte, error) {
+// buildPTFPreviewSection generates a valid Sony PTF v1.0 header + Category 0 (preview)
+// and optional Category 1 (480x272 24-bit BMP wallpaper).
+func buildPTFPreviewSection(title, productID, pspVer, themeVer, previewImgPath, wallpaperBMPPath string) ([]byte, error) {
 	header := make([]byte, 0x120)
 
 	// 0x00..0x07: PTF v1.0 magic (\x00PTF\x00\x01\x00\x00)
@@ -295,10 +297,17 @@ func buildPTFPreviewSection(title, productID, pspVer, themeVer, previewImgPath s
 	copy(header[0xC0:0xC7], []byte(themeVer))
 	// 0xC8..0xCB: PTF header constant (8)
 	binary.LittleEndian.PutUint32(header[0xC8:0xCC], 8)
-	// 0x100..0x103: Category 0 offset (0x120); remaining category pointers 0x104..0x11F stay 0
+	// 0x100..0x103: Category 0 offset (0x120)
 	binary.LittleEndian.PutUint32(header[0x100:0x104], 0x120)
 
-	// Build Category 0 items (preview BMP 300x170 if available + background mode = 0).
+	var wallpaperRaw []byte
+	if wallpaperBMPPath != "" && fileExists(wallpaperBMPPath) {
+		if data, err := os.ReadFile(wallpaperBMPPath); err == nil && len(data) > 54 {
+			wallpaperRaw = data
+		}
+	}
+
+	// Build Category 0 items (preview BMP 300x170 if available + background_mode).
 	var cat0Items bytes.Buffer
 	itemCount := uint16(0)
 
@@ -309,23 +318,45 @@ func buildPTFPreviewSection(title, productID, pspVer, themeVer, previewImgPath s
 		}
 	}
 
-	// Category 0, item 2: background_mode = 0 (4-byte uint32, uncompressed inline value).
+	// Category 0, item 2: background_mode (1 = custom wallpaper from Category 1, 0 = original XMB wave).
 	var bgMode [4]byte
-	binary.LittleEndian.PutUint32(bgMode[:], 0)
+	if len(wallpaperRaw) > 0 {
+		binary.LittleEndian.PutUint32(bgMode[:], 1)
+	}
 	appendPTFItem(&cat0Items, 2, 5, false, bgMode[:])
 	itemCount++
 
 	// Category 0 32-byte object header.
 	cat0Header := make([]byte, 0x20)
-	binary.LittleEndian.PutUint16(cat0Header[0:2], 0)                      // category 0
-	binary.LittleEndian.PutUint16(cat0Header[2:4], itemCount)              // sub-item count
+	binary.LittleEndian.PutUint16(cat0Header[0:2], 0)
+	binary.LittleEndian.PutUint16(cat0Header[2:4], itemCount)
 	binary.LittleEndian.PutUint32(cat0Header[4:8], uint32(cat0Items.Len()))
-	binary.LittleEndian.PutUint32(cat0Header[8:12], 0x140)                 // start of item payload (0x120 + 0x20)
+	binary.LittleEndian.PutUint32(cat0Header[8:12], 0x140) // start of item payload (0x120 + 0x20)
 
 	var section bytes.Buffer
 	section.Write(header)
 	section.Write(cat0Header)
 	section.Write(cat0Items.Bytes())
+
+	// Optional Category 1: actual 480x272 24-bit BMP wallpaper displayed on PSP XMB.
+	if len(wallpaperRaw) > 0 {
+		cat1Offset := uint32(section.Len())
+		var cat1Items bytes.Buffer
+		appendPTFItem(&cat1Items, 0, 4, true, wallpaperRaw) // item 0, type 4 (BMP), zlib compressed
+
+		cat1Header := make([]byte, 0x20)
+		binary.LittleEndian.PutUint16(cat1Header[0:2], 1)
+		binary.LittleEndian.PutUint16(cat1Header[2:4], 1)
+		binary.LittleEndian.PutUint32(cat1Header[4:8], uint32(cat1Items.Len()))
+		binary.LittleEndian.PutUint32(cat1Header[8:12], cat1Offset+0x20)
+
+		section.Write(cat1Header)
+		section.Write(cat1Items.Bytes())
+
+		// Patch Category 1 pointer at 0x104 inside the PTF header.
+		out := section.Bytes()
+		binary.LittleEndian.PutUint32(out[0x104:0x108], cat1Offset)
+	}
 
 	// Align total PTF section to 16 bytes for clean CTF payload start.
 	for section.Len()%16 != 0 {

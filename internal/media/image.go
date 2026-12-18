@@ -6,6 +6,7 @@ import (
 	"image/color"
 	_ "image/jpeg"
 	"image/png"
+	"math"
 	"os"
 	"path/filepath"
 
@@ -103,7 +104,65 @@ func WriteBMP24(dstPath string, img image.Image) error {
 	return nil
 }
 
-// ConvertIcon resizes a PS Vita icon (typically 128x128) to the requested PSP size (e.g. 64x64 or 48x48)
+// ApplyCircleMaskIfOpaque clips an opaque square icon (typical of PS Vita LiveArea icons,
+// which the Vita OS masks into round bubbles at runtime) into a smooth anti-aliased circle.
+// Icons that already have transparent corners are left untouched.
+func ApplyCircleMaskIfOpaque(img *image.NRGBA) *image.NRGBA {
+	b := img.Bounds()
+	w, h := b.Dx(), b.Dy()
+	if w < 4 || h < 4 {
+		return img
+	}
+	// If any corner is already transparent, preserve the author's custom transparency.
+	corners := [][2]int{
+		{b.Min.X, b.Min.Y},
+		{b.Max.X - 1, b.Min.Y},
+		{b.Min.X, b.Max.Y - 1},
+		{b.Max.X - 1, b.Max.Y - 1},
+	}
+	for _, pt := range corners {
+		if img.NRGBAAt(pt[0], pt[1]).A < 250 {
+			return img
+		}
+	}
+
+	cx := float64(w) / 2.0
+	cy := float64(h) / 2.0
+	radius := math.Min(cx, cy) - 0.5
+
+	for y := 0; y < h; y++ {
+		dy := (float64(y) + 0.5) - cy
+		for x := 0; x < w; x++ {
+			dx := (float64(x) + 0.5) - cx
+			dist := math.Hypot(dx, dy)
+			if dist <= radius-0.75 {
+				continue
+			}
+			c := img.NRGBAAt(b.Min.X+x, b.Min.Y+y)
+			if dist >= radius+0.75 {
+				c.A = 0
+			} else {
+				// Smooth anti-aliased circular edge over 1.5px.
+				t := (radius + 0.75 - dist) / 1.5
+				c.A = uint8(math.Round(float64(c.A) * t))
+			}
+			img.SetNRGBA(b.Min.X+x, b.Min.Y+y, c)
+		}
+	}
+	return img
+}
+
+// WriteTransparentPNG writes a fully transparent RGBA PNG of width x height pixels.
+// Used to clear PSP XMB stock icon shadow/focus slots without leaving square artifacts.
+func WriteTransparentPNG(dstPath string, width, height int) error {
+	if width <= 0 || height <= 0 {
+		return fmt.Errorf("invalid transparent PNG dimensions %dx%d", width, height)
+	}
+	return WritePNG(dstPath, image.NewNRGBA(image.Rect(0, 0, width, height)))
+}
+
+// ConvertIcon resizes a PS Vita icon (typically 128x128) to the requested PSP size (e.g. 42x42 or 32x32),
+// applies a PS Vita LiveArea circular bubble mask if the source icon is an opaque square,
 // and writes a 32-bit PNG with full alpha channel preservation.
 func ConvertIcon(srcPath, dstPath string, width, height int) error {
 	if width <= 0 || height <= 0 {
@@ -114,7 +173,8 @@ func ConvertIcon(srcPath, dstPath string, width, height int) error {
 		return err
 	}
 	resized := ResizeNRGBA(src, width, height)
-	return WritePNG(dstPath, resized)
+	masked := ApplyCircleMaskIfOpaque(resized)
+	return WritePNG(dstPath, masked)
 }
 
 // ConvertWallpaper resizes a PS Vita wallpaper (typically 960x544) to PSP 480x272
