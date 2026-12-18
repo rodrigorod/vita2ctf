@@ -1,0 +1,394 @@
+{
+  "version": "1.0",
+  "default_fallbacks": ["settings", "welcome_park", "browser"],
+  "icons": [
+    {
+      "vita_id": "settings",
+      "vita_xml_tags": ["m_settings"],
+      "fallback_vita_ids": ["parental"],
+      "targets": [
+        {
+          "rco": "topmenu_icon.rco",
+          "resource_name": "tex_setting",
+          "width": 64,
+          "height": 64,
+          "category": "category",
+          "description": "XMB Settings category icon"
+        },
+        {
+          "rco": "topmenu_plugin.rco",
+          "resource_name": "tex_setting_system",
+          "width": 48,
+          "height": 48,
+          "category": "subitem",
+          "description": "System Settings sub-icon"
+        }
+      ]
+    },
+    {
+      "vita_id": "camera",
+      "vita_xml_tags": ["m_camera", "m_photo"],
+      "fallback_vita_ids": ["video", "settings"],
+      "targets": [
+        {
+          "rco": "topmenu_icon.rco",
+          "resource_name": "tex_photo",
+          "width": 64,
+          "height": 64,
+          "category": "category",
+          "description": "XMB Photo category icon"
+        },
+        {
+          "rco": "topmenu_plugin.rco",
+          "resource_name": "tex_photo_camera",
+          "width": 48,
+          "height": 48,
+          "category": "subitem",
+          "description": "Camera sub-icon"
+        }
+      ]
+    },
+    {
+      "vita_id": "music",
+      "vita_xml_tags": ["m_music"],
+      "fallback_vita_ids": ["video"],
+      "targets": [
+        {
+          "rco": "topmenu_icon.rco",
+          "resource_name": "tex_music",
+          "width": 64,
+          "height": 64,
+          "category": "category",
+          "description": "XMB Music category icon"
+        },
+        {
+          "rco": "topmenu_plugin.rco",
+          "resource_name": "tex_music_ms",
+          "width": 48,
+          "height": 48,
+          "category": "subitem",
+          "description": "Music Memory Stick sub-icon"
+        }
+      ]
+    },
+    {
+      "vita_id": "video",
+      "vita_xml_tags": ["m_video"],
+      "fallback_vita_ids": ["camera", "music"],
+      "targets": [
+        {
+          "rco": "topmenu_icon.rco",
+          "resource_name": "tex_video",
+          "width": 64,
+          "height": 64,
+          "category": "category",
+          "description": "XMB Video category icon"
+        },
+        {
+          "rco": "topmenu_plugin.rco",
+          "resource_name": "tex_video_ms",
+          "width": 48,
+          "height": 48,
+          "category": "subitem",
+          "description": "Video Memory Stick sub-icon"
+        }
+      ]
+    },
+    {
+      "vita_id": "trophy",
+      "vita_xml_tags": ["m_trophy"],
+      "fallback_vita_ids": ["welcome_park", "party"],
+      "targets": [
+        {
+          "rco": "topmenu_icon.rco",
+          "resource_name": "tex_game",
+          "width": 64,
+          "height": 64,
+          "category": "category",
+          "description": "XMB Game category icon"
+        },
+        {
+          "rco": "topmenu_plugin.rco",
+          "resource_name": "tex_game_savedata",
+          "width": 48,
+          "height": 48,
+          "category": "subitem",
+          "description": "Saved Data Utility sub-icon"
+        }
+      ]
+    },
+    {
+      "vita_id": "browser",
+      "vita_xml_tags": ["m_browser"],
+      "fallback_vita_ids": ["email", "near"],
+      "targets": [
+        {
+          "rco": "topmenu_icon.rco",
+          "resource_name": "tex_network",
+          "width": 64,
+          "height": 64,
+          "category": "category",
+          "description": "XMB Network category icon"
+        },
+        {
+          "rco": "topmenu_plugin.rco",
+          "resource_name": "tex_network_browser",
+          "width": 48,
+          "height": 48,
+          "category": "subitem",
+          "description": "Internet Browser sub-icon"
+        }
+      ]
+    },
+    {
+      "vita_id": "ps_store",
+      "vita_xml_tags": ["m_psStore", "m_store"],
+      "fallback_vita_ids": ["friend", "party", "browser"],
+      "targets": [
+        {
+          "rco": "topmenu_icon.rco",
+          "resource_name": "tex_psn",
+          "width": 64,
+          "height": 64,
+          "category": "category",
+          "description": "XMB PlayStation Network category icon"
+        },
+        {
+          "rco": "topmenu_plugin.rco",
+          "resource_name": "tex_psn_store",
+          "width": 48,
+          "height": 48,
+          "category": "subitem",
+          "description": "PlayStation Store sub-icon"
+        }
+      ]
+    },
+    {
+      "vita_id": "welcome_park",
+      "vita_xml_tags": ["m_welcomePark"],
+      "fallback_vita_ids": ["near", "trophy"],
+      "targets": [
+        {
+          "rco": "topmenu_icon.rco",
+          "resource_name": "tex_extras",
+          "width": 64,
+          "height": 64,
+          "category": "category",
+          "description": "XMB Extras category icon"
+        }
+      ]
+    },
+    {
+      "vita_id": "host_collabo",
+      "vita_xml_tags": ["m_hostCollabo"],
+      "fallback_vita_ids": ["settings"],
+      "targets": [
+        {
+          "rco": "topmenu_plugin.rco",
+          "resource_name": "tex_setting_usb",
+          "width": 48,
+          "height": 48,
+          "category": "subitem",
+          "description": "USB Connection sub-icon"
+        }
+      ]
+    },
+    {
+      "vita_id": "ps3_link",
+      "vita_xml_tags": ["m_ps3Link", "m_power"],
+      "fallback_vita_ids": ["ps4_link", "host_collabo"],
+      "targets": [
+        {
+          "rco": "topmenu_plugin.rco",
+          "resource_name": "tex_network_remoteplay",
+          "width": 48,
+          "height": 48,
+          "category": "subitem",
+          "description": "Remote Play sub-icon"
+        }
+      ]
+    },
+    {
+      "vita_id": "ps4_link",
+      "vita_xml_tags": ["m_ps4Link"],
+      "fallback_vita_ids": ["ps3_link", "host_collabo"],
+      "targets": [
+        {
+          "rco": "topmenu_plugin.rco",
+          "resource_name": "tex_network_update",
+          "width": 48,
+          "height": 48,
+          "category": "subitem",
+          "description": "System Update sub-icon"
+        }
+      ]
+    },
+    {
+      "vita_id": "friend",
+      "vita_xml_tags": ["m_friend"],
+      "fallback_vita_ids": ["party", "message"],
+      "targets": [
+        {
+          "rco": "topmenu_plugin.rco",
+          "resource_name": "tex_psn_account",
+          "width": 48,
+          "height": 48,
+          "category": "subitem",
+          "description": "PSN Account Management sub-icon"
+        }
+      ]
+    },
+    {
+      "vita_id": "message",
+      "vita_xml_tags": ["m_message"],
+      "fallback_vita_ids": ["email", "friend"],
+      "targets": [
+        {
+          "rco": "topmenu_plugin.rco",
+          "resource_name": "tex_network_rss",
+          "width": 48,
+          "height": 48,
+          "category": "subitem",
+          "description": "RSS Channel sub-icon"
+        }
+      ]
+    },
+    {
+      "vita_id": "email",
+      "vita_xml_tags": ["m_email"],
+      "fallback_vita_ids": ["message", "browser"],
+      "targets": [
+        {
+          "rco": "topmenu_plugin.rco",
+          "resource_name": "tex_network_search",
+          "width": 48,
+          "height": 48,
+          "category": "subitem",
+          "description": "Internet Search sub-icon"
+        }
+      ]
+    },
+    {
+      "vita_id": "calendar",
+      "vita_xml_tags": ["m_calendar"],
+      "fallback_vita_ids": ["settings"],
+      "targets": [
+        {
+          "rco": "topmenu_plugin.rco",
+          "resource_name": "tex_setting_date",
+          "width": 48,
+          "height": 48,
+          "category": "subitem",
+          "description": "Date and Time Settings sub-icon"
+        }
+      ]
+    },
+    {
+      "vita_id": "parental",
+      "vita_xml_tags": ["m_parental"],
+      "fallback_vita_ids": ["settings"],
+      "targets": [
+        {
+          "rco": "topmenu_plugin.rco",
+          "resource_name": "tex_setting_security",
+          "width": 48,
+          "height": 48,
+          "category": "subitem",
+          "description": "Security Settings sub-icon"
+        }
+      ]
+    },
+    {
+      "vita_id": "party",
+      "vita_xml_tags": ["m_party"],
+      "fallback_vita_ids": ["friend", "music"],
+      "targets": [
+        {
+          "rco": "topmenu_plugin.rco",
+          "resource_name": "tex_network_skype",
+          "width": 48,
+          "height": 48,
+          "category": "subitem",
+          "description": "Voice / Social sub-icon"
+        }
+      ]
+    },
+    {
+      "vita_id": "near",
+      "vita_xml_tags": ["m_near"],
+      "fallback_vita_ids": ["browser", "friend"],
+      "targets": [
+        {
+          "rco": "topmenu_plugin.rco",
+          "resource_name": "tex_network_location",
+          "width": 48,
+          "height": 48,
+          "category": "subitem",
+          "description": "Network Location / Discovery sub-icon"
+        }
+      ]
+    },
+    {
+      "vita_id": "notice",
+      "vita_xml_tags": ["m_noticeFilePath"],
+      "fallback_vita_ids": ["no_notice", "message"],
+      "targets": [
+        {
+          "rco": "system_plugin.rco",
+          "resource_name": "tex_notification",
+          "width": 48,
+          "height": 48,
+          "category": "system",
+          "description": "System notification icon"
+        }
+      ]
+    },
+    {
+      "vita_id": "no_notice",
+      "vita_xml_tags": ["m_noNoticeFilePath"],
+      "fallback_vita_ids": ["notice", "settings"],
+      "targets": [
+        {
+          "rco": "system_plugin.rco",
+          "resource_name": "tex_default_icon",
+          "width": 48,
+          "height": 48,
+          "category": "system",
+          "description": "System default / idle icon"
+        }
+      ]
+    }
+  ],
+  "sounds": [
+    {
+      "vita_id": "cursor",
+      "rco": "system_plugin.rco",
+      "resource_name": "snd_cursor",
+      "description": "XMB navigation cursor sound"
+    },
+    {
+      "vita_id": "decide",
+      "rco": "system_plugin.rco",
+      "resource_name": "snd_decide",
+      "description": "XMB confirm/select sound"
+    },
+    {
+      "vita_id": "cancel",
+      "rco": "system_plugin.rco",
+      "resource_name": "snd_cancel",
+      "description": "XMB cancel/back sound"
+    },
+    {
+      "vita_id": "option",
+      "rco": "system_plugin.rco",
+      "resource_name": "snd_option",
+      "description": "XMB options menu sound"
+    },
+    {
+      "vita_id": "boot",
+      "rco": "opening_plugin.rco",
+      "resource_name": "snd_boot",
+      "description": "PSP coldboot startup sound"
+    }
+  ]
+}
