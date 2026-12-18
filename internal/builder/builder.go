@@ -1,6 +1,7 @@
 package builder
 
 import (
+	"archive/zip"
 	"context"
 	"encoding/json"
 	"fmt"
@@ -128,10 +129,37 @@ func (p *Pipeline) Run(ctx context.Context) (*BuildReport, error) {
 		}
 	}
 
+	// Create temporary workspace early so .zip inputs can extract into it and clean up via defer.
+	tempDir, err := os.MkdirTemp("", "vita2ctf-*")
+	if err != nil {
+		return nil, fmt.Errorf("create temporary working directory: %w", err)
+	}
+	if !p.opts.KeepTemp {
+		defer func() {
+			if rmErr := os.RemoveAll(tempDir); rmErr != nil {
+				p.log.Warn("failed to clean up temp directory", "path", tempDir, "error", rmErr)
+			}
+		}()
+	} else {
+		p.log.Info("preserving temporary directory (--keep-temp)", "path", tempDir)
+	}
+
+	// Support .zip theme archives transparently alongside extracted folders.
+	inputDir := p.opts.InputDir
+	if strings.EqualFold(filepath.Ext(inputDir), ".zip") && fileExists(inputDir) {
+		tZip := time.Now()
+		extractedDir, err := extractThemeZip(inputDir, filepath.Join(tempDir, "zip_input"))
+		if err != nil {
+			return nil, err
+		}
+		p.reportStep("Extracted zip archive", filepath.Base(inputDir), tZip)
+		inputDir = extractedDir
+	}
+
 	// 1. Parse PS Vita theme.xml.
 	t0 := time.Now()
-	p.log.Info("parsing PS Vita theme", "input", p.opts.InputDir)
-	theme, err := parser.ParseThemeDir(p.opts.InputDir)
+	p.log.Info("parsing PS Vita theme", "input", inputDir)
+	theme, err := parser.ParseThemeDir(inputDir)
 	if err != nil {
 		return nil, err
 	}
@@ -158,21 +186,6 @@ func (p *Pipeline) Run(ctx context.Context) (*BuildReport, error) {
 		p.log.Info("loaded custom mapping", "path", p.opts.MappingPath, "version", m.Config().Version)
 	} else {
 		p.log.Debug("loaded embedded default mapping", "version", m.Config().Version)
-	}
-
-	// 3. Create temporary workspace (cleaned automatically via defer unless --keep-temp).
-	tempDir, err := os.MkdirTemp("", "vita2ctf-*")
-	if err != nil {
-		return nil, fmt.Errorf("create temporary working directory: %w", err)
-	}
-	if !p.opts.KeepTemp {
-		defer func() {
-			if rmErr := os.RemoveAll(tempDir); rmErr != nil {
-				p.log.Warn("failed to clean up temp directory", "path", tempDir, "error", rmErr)
-			}
-		}()
-	} else {
-		p.log.Info("preserving temporary directory (--keep-temp)", "path", tempDir)
 	}
 
 	report := &BuildReport{
@@ -762,4 +775,56 @@ func sanitizeSlug(s string) string {
 		}
 	}
 	return strings.Trim(b.String(), "_")
+}
+
+// extractThemeZip unpacks a PS Vita .zip theme into dstDir with zip-slip protection
+// and returns the directory containing theme.xml (root or nested subfolder).
+func extractThemeZip(zipPath, dstDir string) (string, error) {
+	zr, err := zip.OpenReader(zipPath)
+	if err != nil {
+		return "", fmt.Errorf("open zip %q: %w", zipPath, err)
+	}
+	defer zr.Close()
+
+	cleanRoot := filepath.Clean(dstDir) + string(os.PathSeparator)
+	var themeXMLDir string
+
+	for _, f := range zr.File {
+		target := filepath.Join(dstDir, filepath.FromSlash(f.Name))
+		if !strings.HasPrefix(filepath.Clean(target)+string(os.PathSeparator), cleanRoot) && filepath.Clean(target) != filepath.Clean(dstDir) {
+			return "", fmt.Errorf("zip entry %q escapes extraction directory", f.Name)
+		}
+		if f.FileInfo().IsDir() {
+			if err := os.MkdirAll(target, 0o755); err != nil {
+				return "", err
+			}
+			continue
+		}
+		if err := os.MkdirAll(filepath.Dir(target), 0o755); err != nil {
+			return "", err
+		}
+		rc, err := f.Open()
+		if err != nil {
+			return "", err
+		}
+		out, err := os.Create(target)
+		if err != nil {
+			_ = rc.Close()
+			return "", err
+		}
+		_, copyErr := io.Copy(out, rc)
+		_ = out.Close()
+		_ = rc.Close()
+		if copyErr != nil {
+			return "", copyErr
+		}
+		if strings.EqualFold(filepath.Base(target), "theme.xml") && themeXMLDir == "" {
+			themeXMLDir = filepath.Dir(target)
+		}
+	}
+
+	if themeXMLDir == "" {
+		return "", fmt.Errorf("zip archive %q does not contain theme.xml", zipPath)
+	}
+	return themeXMLDir, nil
 }

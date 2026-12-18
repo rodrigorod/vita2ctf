@@ -1,6 +1,7 @@
 package builder
 
 import (
+	"archive/zip"
 	"context"
 	"image"
 	"image/color"
@@ -157,5 +158,68 @@ func TestPipelineAssetsOnlyEndToEnd(t *testing.T) {
 		if img.Bounds().Dx() != check.size || img.Bounds().Dy() != check.size {
 			t.Errorf("%s size = %dx%d, want %dx%d", check.path, img.Bounds().Dx(), img.Bounds().Dy(), check.size, check.size)
 		}
+	}
+}
+
+func TestPipelineZipInputAssetsOnly(t *testing.T) {
+	root := t.TempDir()
+	zipPath := filepath.Join(root, "nested_theme.zip")
+	outDir := filepath.Join(root, "out_zip")
+
+	// Create a valid PNG on disk first so we can embed real bytes in the zip.
+	tmpPNG := filepath.Join(root, "icon.png")
+	img := image.NewNRGBA(image.Rect(0, 0, 128, 128))
+	if err := media.WritePNG(tmpPNG, img); err != nil {
+		t.Fatal(err)
+	}
+	pngBytes, err := os.ReadFile(tmpPNG)
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	zf, err := os.Create(zipPath)
+	if err != nil {
+		t.Fatal(err)
+	}
+	zw := zip.NewWriter(zf)
+	addEntry := func(name string, data []byte) {
+		w, err := zw.Create(name)
+		if err != nil {
+			t.Fatal(err)
+		}
+		if _, err := w.Write(data); err != nil {
+			t.Fatal(err)
+		}
+	}
+	addEntry("my_theme/theme.xml", []byte(`<?xml version="1.0" encoding="utf-8"?>
+<theme format-ver="01.00">
+  <HomeProperty>
+    <m_bgParam><BackgroundParam><m_imageFilePath>bg.png</m_imageFilePath></BackgroundParam></m_bgParam>
+    <m_settings><m_iconFilePath>settings.png</m_iconFilePath></m_settings>
+  </HomeProperty>
+  <InfomationProperty><m_title><m_default>Zip Theme</m_default></m_title></InfomationProperty>
+</theme>`))
+	addEntry("my_theme/bg.png", pngBytes)
+	addEntry("my_theme/settings.png", pngBytes)
+	if err := zw.Close(); err != nil {
+		t.Fatal(err)
+	}
+	_ = zf.Close()
+
+	report, err := New(Options{
+		InputDir:           zipPath,
+		OutputPath:         outDir,
+		AssetsOnly:         true,
+		GenerateMonthlyBMP: true,
+		Logger:             slog.New(slog.NewTextHandler(io.Discard, nil)),
+	}).Run(context.Background())
+	if err != nil {
+		t.Fatalf("Pipeline.Run(zip) error: %v", err)
+	}
+	if report.ThemeTitle != "Zip Theme" {
+		t.Errorf("got title %q, want Zip Theme", report.ThemeTitle)
+	}
+	if !fileExists(filepath.Join(outDir, "icons", "topmenu_icon", "AJ.png")) {
+		t.Errorf("expected AJ.png from zip theme")
 	}
 }
