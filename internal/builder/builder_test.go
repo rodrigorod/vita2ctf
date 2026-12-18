@@ -140,14 +140,14 @@ func TestPipelineAssetsOnlyEndToEnd(t *testing.T) {
 	if !fileExists(filepath.Join(outDir, "manifest.json")) {
 		t.Errorf("expected manifest.json in output directory")
 	}
-	// Verify a 64x64 category icon and a 48x48 sub-icon actually exist on disk.
-	catIcon := filepath.Join(outDir, "icons", "topmenu_icon", "tex_setting.png")
-	subIcon := filepath.Join(outDir, "icons", "topmenu_plugin", "tex_setting_system.png")
+	// Verify a 56x56 category icon and a 48x48 sub-icon actually exist on disk.
+	catIcon := filepath.Join(outDir, "icons", "topmenu_icon", "AJ.png")
+	subIcon := filepath.Join(outDir, "icons", "topmenu_plugin", "tex_parental.png")
 	for _, check := range []struct {
 		path string
 		size int
 	}{
-		{catIcon, 64},
+		{catIcon, 56},
 		{subIcon, 48},
 	} {
 		img, err := media.LoadImage(check.path)

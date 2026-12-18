@@ -52,7 +52,7 @@ func TestCLIConvertAssetsOnly(t *testing.T) {
 	for _, rel := range []string{
 		"manifest.json",
 		filepath.Join("wallpapers", "01-12.bmp"),
-		filepath.Join("icons", "topmenu_icon", "tex_setting.png"),
+		filepath.Join("icons", "topmenu_icon", "AJ.png"),
 	} {
 		if _, err := os.Stat(filepath.Join(outDir, rel)); err != nil {
 			t.Errorf("expected output file %s: %v", rel, err)

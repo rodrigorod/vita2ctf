@@ -55,20 +55,20 @@ func TestResolveWithFallbacksAndXMLTags(t *testing.T) {
 		byTarget[ri.Target.RCO+"/"+ri.Target.ResourceName] = ri
 	}
 
-	settingCat, ok := byTarget["topmenu_icon.rco/tex_setting"]
+	settingCat, ok := byTarget["topmenu_icon.rco/AJ"]
 	if !ok {
-		t.Fatalf("missing topmenu_icon.rco/tex_setting target")
+		t.Fatalf("missing topmenu_icon.rco/AJ target")
 	}
 	if settingCat.UsedFallback || settingCat.SourcePath != "/theme/icon_settings.png" {
 		t.Errorf("settings target unexpected: %+v", settingCat)
 	}
-	if settingCat.Target.Width != 64 || settingCat.Target.Height != 64 {
-		t.Errorf("expected 64x64 category icon, got %dx%d", settingCat.Target.Width, settingCat.Target.Height)
+	if settingCat.Target.Width != 56 || settingCat.Target.Height != 56 {
+		t.Errorf("expected 56x56 category icon, got %dx%d", settingCat.Target.Width, settingCat.Target.Height)
 	}
 
-	photoCat, ok := byTarget["topmenu_icon.rco/tex_photo"]
+	photoCat, ok := byTarget["topmenu_icon.rco/AL"]
 	if !ok {
-		t.Fatalf("missing topmenu_icon.rco/tex_photo target")
+		t.Fatalf("missing topmenu_icon.rco/AL target")
 	}
 	if !photoCat.UsedFallback || photoCat.ResolvedVitaID != "video" || photoCat.SourcePath != "/theme/icon_video.png" {
 		t.Errorf("expected camera->video fallback, got %+v", photoCat)

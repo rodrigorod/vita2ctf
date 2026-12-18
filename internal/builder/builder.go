@@ -401,9 +401,10 @@ func (p *Pipeline) convertAudio(ctx context.Context, theme *parser.Theme, resolv
 
 func (p *Pipeline) buildCTF(ctx context.Context, tempDir string, report *BuildReport) error {
 	stageDir := filepath.Join(tempDir, "ctf_stage")
-	vshResDir := filepath.Join(stageDir, "vsh", "resource")
-	if err := os.MkdirAll(vshResDir, 0o755); err != nil {
-		return fmt.Errorf("create CTF stage directory: %w", err)
+	packDir := filepath.Join(tempDir, "ctf_pack")
+	packResDir := filepath.Join(packDir, "vsh", "resource")
+	if err := os.MkdirAll(packResDir, 0o755); err != nil {
+		return fmt.Errorf("create CTF pack directory: %w", err)
 	}
 
 	// Copy user-supplied decrypted firmware base files into staging directory without mutating --base-fw.
@@ -411,11 +412,14 @@ func (p *Pipeline) buildCTF(ctx context.Context, tempDir string, report *BuildRe
 		return fmt.Errorf("stage base firmware files from %q: %w", p.opts.BaseFWDir, err)
 	}
 
-	// Place generated 01-12.bmp into vsh/resource/.
+	// Place generated 01-12.bmp (and 01-12_03g.bmp for PSP-3000/Go/Street) into the pack directory.
+	// Only modified files are packed into the .ctf so it stays lean and within CXMB's 5 KiB header heap limit.
 	if report.MonthlyBMPPath != "" {
-		dstMonthly := filepath.Join(vshResDir, "01-12.bmp")
-		if err := copyFile(report.MonthlyBMPPath, dstMonthly); err != nil {
-			return fmt.Errorf("copy 01-12.bmp to stage: %w", err)
+		if err := copyFile(report.MonthlyBMPPath, filepath.Join(packResDir, "01-12.bmp")); err != nil {
+			return fmt.Errorf("copy 01-12.bmp to pack dir: %w", err)
+		}
+		if err := copyFile(report.MonthlyBMPPath, filepath.Join(packResDir, "01-12_03g.bmp")); err != nil {
+			return fmt.Errorf("copy 01-12_03g.bmp to pack dir: %w", err)
 		}
 	}
 
@@ -499,11 +503,22 @@ func (p *Pipeline) buildCTF(ctx context.Context, tempDir string, report *BuildRe
 			sndReplacements[snd.ResourceName] = snd.VAGPath
 		}
 
-		// Step B: Decompile base .rco with RCOmage.
+		// Step B: Transcode RLZ -> ZLIB natively if needed, then decompile base .rco with RCOmage.
+		rcoForDump := baseRCO
+		transcodedRCO := filepath.Join(rcoWorkDir, "base_zlib.rco")
+		wasRLZ, err := ConvertRLZRCOToZlib(baseRCO, transcodedRCO)
+		if err != nil {
+			return fmt.Errorf("decompress RLZ RCO %s: %w", rcoName, err)
+		}
+		if wasRLZ {
+			p.log.Info("decompressed RLZ RCO to ZLIB natively in Go", "rco", rcoName)
+			rcoForDump = transcodedRCO
+		}
+
 		dumpXML := filepath.Join(rcoWorkDir, "dump.xml")
 		p.log.Info("decompiling RCO", "rco", rcoName)
 		if err := p.runExecInDir(ctx, rcoMageDir, rcoMagePath,
-			"dump", baseRCO, dumpXML,
+			"dump", rcoForDump, dumpXML,
 			"--images", dumpImgDir,
 			"--sounds", dumpSndDir,
 			"--ini-dir", rcoMageDir,
@@ -537,8 +552,8 @@ func (p *Pipeline) buildCTF(ctx context.Context, tempDir string, report *BuildRe
 			return fmt.Errorf("RCOmage compile failed for %s: %w", rcoName, err)
 		}
 
-		if err := copyFile(rebuiltRCO, baseRCO); err != nil {
-			return fmt.Errorf("replace staged RCO %s: %w", rcoName, err)
+		if err := copyFile(rebuiltRCO, filepath.Join(packResDir, rcoName)); err != nil {
+			return fmt.Errorf("stage rebuilt RCO %s: %w", rcoName, err)
 		}
 		report.ModifiedRCOs = append(report.ModifiedRCOs, rcoName)
 	}
@@ -550,7 +565,7 @@ func (p *Pipeline) buildCTF(ctx context.Context, tempDir string, report *BuildRe
 	if ctfToolPath != "" {
 		p.log.Info("packing final CTF theme with external ctftool", "output", report.OutputPath, "fw", p.opts.FirmwareVersion)
 		if err := p.runExecInDir(ctx, filepath.Dir(ctfToolPath), ctfToolPath,
-			"-c", stageDir, report.OutputPath,
+			"-c", packDir, report.OutputPath,
 			"-v", p.opts.FirmwareVersion,
 		); err != nil {
 			return fmt.Errorf("ctftool failed: %w", err)
@@ -564,7 +579,7 @@ func (p *Pipeline) buildCTF(ctx context.Context, tempDir string, report *BuildRe
 	}
 	p.log.Info("packing final CTF theme with built-in native CXMB packer", "output", report.OutputPath, "fw", p.opts.FirmwareVersion)
 	ctfInfo, err := PackNativeCTF(CTFPackOptions{
-		StageDir:        stageDir,
+		StageDir:        packDir,
 		OutputPath:      report.OutputPath,
 		FirmwareVersion: p.opts.FirmwareVersion,
 		ThemeTitle:      report.ThemeTitle,
@@ -602,6 +617,7 @@ func copyBaseFWToStage(baseFWDir, stageDir string) error {
 	}
 
 	hasVSH := dirExists(filepath.Join(baseFWDir, "vsh"))
+	isVSHDir := !hasVSH && (dirExists(filepath.Join(baseFWDir, "resource")) || dirExists(filepath.Join(baseFWDir, "module")))
 	return filepath.WalkDir(baseFWDir, func(path string, d os.DirEntry, walkErr error) error {
 		if walkErr != nil {
 			return walkErr
@@ -615,9 +631,12 @@ func copyBaseFWToStage(baseFWDir, stageDir string) error {
 		}
 
 		var dst string
-		if hasVSH {
+		switch {
+		case hasVSH:
 			dst = filepath.Join(stageDir, rel)
-		} else {
+		case isVSHDir:
+			dst = filepath.Join(stageDir, "vsh", rel)
+		default:
 			ext := strings.ToLower(filepath.Ext(d.Name()))
 			switch ext {
 			case ".rco", ".bmp", ".pmf", ".rco.bak":
